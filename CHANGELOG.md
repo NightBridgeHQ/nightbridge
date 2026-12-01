@@ -35,7 +35,8 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
   to http/https so remote mode can reach any daemon address (M-4).
 
 - The WebUI and desktop app follow the brand palette (`docs/brand/palette.md`):
-  same tokens as the site with light and dark themes, the gothic-bridge mark
+  same tokens as the site with light and dark themes, bundled IBM Plex Sans and
+  Mono (served from `/assets`, no third-party requests), the gothic-bridge mark
   and favicon, a connection status pill, monospace identifiers, readable file
   sizes and dates in the inbox, and blood-red reserved for real errors.
 
