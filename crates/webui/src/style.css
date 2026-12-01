@@ -1,39 +1,135 @@
+/* NightBridge brand tokens — mirror docs/brand/palette.md and site/styles.css.
+   Teal carries the brand; blood-red is a signature used only for the logo
+   lantern and genuine error states. */
 :root {
-  color: #18222f;
-  background: #edf1f5;
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light dark;
+  --color-bg: #f8faf8;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef3f0;
+  --color-text: #17211c;
+  --color-muted: #5d6d64;
+  --color-border: #d7e0da;
+  --color-primary: #136f63;
+  --color-primary-strong: #0a4f47;
+  --color-primary-soft: #dff3ed;
+  --color-on-primary: #ffffff;
+  --color-warning: #946200;
+  --color-warning-soft: #fff3d2;
+  --color-accent: #b3322f;
+  --color-accent-soft: #f6dedb;
+  --color-code-bg: #101816;
+  --color-code-text: #dceee8;
+  --shadow-panel: 0 20px 60px rgb(23 33 28 / 8%);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f1513;
+    --color-surface: #151d1a;
+    --color-surface-muted: #1d2824;
+    --color-text: #edf5f0;
+    --color-muted: #a7b8ae;
+    --color-border: #30413a;
+    --color-primary: #58c7b7;
+    --color-primary-strong: #8de3d4;
+    --color-primary-soft: #173932;
+    --color-on-primary: #0a1210;
+    --color-warning: #f4c766;
+    --color-warning-soft: #3d2d12;
+    --color-accent: #e0564f;
+    --color-accent-soft: #3a1614;
+    --color-code-bg: #090d0c;
+    --color-code-text: #e6f4ef;
+    --shadow-panel: 0 24px 70px rgb(0 0 0 / 32%);
+  }
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background:
+    linear-gradient(180deg, var(--color-surface-muted), transparent 22rem),
+    var(--color-bg);
 }
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.placeholder {
+  color: var(--color-muted);
+}
+
+/* Controls */
 
 button,
 input,
 select {
-  min-height: 36px;
-  border: 1px solid #98a5b3;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #18222f;
+  min-height: 38px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
 }
 
 button {
   padding: 0 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
+button:hover {
+  border-color: var(--color-primary);
+}
+
+button.primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+button.primary:hover {
+  border-color: var(--color-primary-strong);
+  background: var(--color-primary-strong);
+}
+
 button.active {
-  border-color: #1d4ed8;
-  background: #dbeafe;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 input,
@@ -41,6 +137,19 @@ select {
   width: 100%;
   padding: 0 10px;
 }
+
+input:focus,
+select:focus {
+  border-color: var(--color-primary);
+}
+
+label {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Layout */
 
 .shell {
   width: min(1180px, 100%);
@@ -53,53 +162,115 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
-h1,
-h2,
-p,
-dl,
-dd {
-  margin: 0;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+}
+
+/* Gothic-bridge mark: teal structure, moon, blood-red lantern (site/index.html). */
+.nb-struct {
+  stroke: var(--color-primary-strong);
+}
+
+.nb-moon {
+  fill: var(--color-primary-strong);
+}
+
+.nb-node {
+  fill: var(--color-surface);
+  stroke: var(--color-primary-strong);
+  stroke-width: 4;
+}
+
+.nb-accent {
+  fill: var(--color-accent);
 }
 
 h1 {
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1.2;
+  letter-spacing: 0;
 }
 
-h2 {
-  margin-bottom: 14px;
-  font-size: 18px;
+.brand p {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
-.topbar p,
-.summary span,
-.summary small,
-.row small,
-.empty,
-.event {
-  color: #536273;
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.topbar p {
-  margin-top: 4px;
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-muted);
+}
+
+.pill.connected {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.pill.connected::before {
+  background: var(--color-primary);
+}
+
+.pill.error {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.pill.error::before {
+  background: var(--color-accent);
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
 }
 
 .desktop-setup {
   display: grid;
   gap: 10px;
   max-width: 620px;
-  margin-bottom: 20px;
-  padding: 16px;
-  border: 1px solid #c8d0da;
-  border-radius: 8px;
-  background: #ffffff;
-}
-
-.desktop-setup label {
-  color: #536273;
+  margin-bottom: 24px;
+  padding: 18px;
 }
 
 .mode-switch,
@@ -109,62 +280,96 @@ h2 {
   gap: 8px;
 }
 
+/* Summary */
+
 .summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .summary article {
-  min-height: 108px;
-  padding: 14px;
-  border: 1px solid #c8d0da;
-  border-radius: 8px;
-  background: #ffffff;
+  min-height: 112px;
+  padding: 16px;
+  /* The large panel shadow smudges on small cards; keep them flat. */
+  box-shadow: 0 1px 2px rgb(23 33 28 / 6%);
 }
 
-.summary span,
-.summary small {
+.eyebrow,
+.summary span {
   display: block;
+  color: var(--color-primary-strong);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .summary strong {
   display: block;
-  margin: 10px 0 6px;
-  font-size: 28px;
+  margin: 8px 0 4px;
+  font-size: 30px;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  text-transform: capitalize;
 }
+
+.summary small {
+  display: block;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Workspace */
 
 .workspace {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 20px;
 }
 
 nav {
   display: grid;
   align-content: start;
-  gap: 8px;
+  gap: 4px;
 }
 
 nav button {
   width: 100%;
-  padding: 0 10px;
+  border-color: transparent;
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: transparent;
+  color: var(--color-muted);
   text-align: left;
+}
+
+nav button:hover {
+  border-color: transparent;
+  border-left-color: var(--color-border);
+  color: var(--color-text);
+}
+
+nav button.active {
+  border-color: transparent;
+  border-left-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
 }
 
 .panel {
   min-height: 360px;
-  padding: 18px;
-  border: 1px solid #c8d0da;
-  border-radius: 8px;
-  background: #ffffff;
+  padding: 20px;
+}
+
+h2 {
+  margin-bottom: 14px;
+  font-size: 18px;
 }
 
 .facts {
   display: grid;
-  gap: 10px;
 }
 
 .facts div,
@@ -172,12 +377,18 @@ nav button {
   display: grid;
   grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid #e1e7ee;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
-dt {
-  color: #536273;
+.facts div:last-child,
+.row:last-child {
+  border-bottom: 0;
+}
+
+dt,
+.row small {
+  color: var(--color-muted);
 }
 
 dd,
@@ -191,6 +402,17 @@ pre {
   display: grid;
 }
 
+.row.file {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+}
+
+.row.file small {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .event,
 .diagnostic,
 .empty,
@@ -198,17 +420,31 @@ pre {
   margin-top: 14px;
 }
 
+.event {
+  color: var(--color-muted);
+}
+
+.empty {
+  padding: 28px 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+/* Errors use the blood-red accent: a genuine failure state. */
 .diagnostic {
   display: grid;
   gap: 4px;
-  padding: 12px;
-  border: 1px solid #f4b8a4;
-  border-radius: 6px;
-  background: #fff4ef;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
 }
 
 .diagnostic strong {
-  color: #9f2a12;
+  color: var(--color-accent);
 }
 
 .diagnostic span,
@@ -217,11 +453,11 @@ pre {
 }
 
 .diagnostic small {
-  color: #536273;
+  color: var(--color-muted);
 }
 
 .error {
-  color: #b42318;
+  color: var(--color-accent);
 }
 
 .settings {
@@ -230,20 +466,18 @@ pre {
   gap: 10px;
 }
 
-.settings label {
-  color: #536273;
-}
-
 .settings button {
   justify-self: start;
+  margin-top: 4px;
 }
 
 pre {
   overflow: auto;
-  padding: 12px;
-  border-radius: 6px;
-  background: #111827;
-  color: #f9fafb;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-code-bg);
+  color: var(--color-code-text);
+  font: 0.85rem/1.55 var(--font-mono);
 }
 
 @media (max-width: 760px) {
@@ -251,25 +485,48 @@ pre {
     padding: 16px;
   }
 
-  .topbar,
   .workspace,
   .facts div,
   .row {
     grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .row.file {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .row.file .modified {
+    display: none;
   }
 
   .topbar {
-    align-items: stretch;
-    flex-direction: column;
+    align-items: flex-start;
   }
 
   .summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  nav button {
+    width: auto;
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+
+  nav button.active {
+    border-bottom-color: var(--color-primary);
+  }
 }
 
 @media (max-width: 460px) {
-  .summary {
-    grid-template-columns: 1fr;
+  .summary strong {
+    font-size: 24px;
   }
 }
