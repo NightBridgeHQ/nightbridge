@@ -54,6 +54,9 @@ async fn send_uploads_file_through_daemon_api() {
     let http_port = unused_port();
     let mut daemon = spawn_daemon(&dir, grpc_port, http_port);
     let token = wait_for_api_token(&dir, &mut daemon);
+    // api.token is written early in startup, before the gRPC listener binds;
+    // wait for the port too or the CLI can race it and get "connection refused".
+    wait_for_port(grpc_port, &mut daemon);
 
     let mut cmd = Command::cargo_bin("night-bridge").unwrap();
     set_isolated_dirs_assert(&mut cmd, &dir);
@@ -130,6 +133,21 @@ fn wait_for_api_token(dir: &TempDir, daemon: &mut Child) -> String {
         let _ = pipe.read_to_string(&mut stderr);
     }
     panic!("daemon did not write api.token within 20s\n{stderr}");
+}
+
+fn wait_for_port(port: u16, daemon: &mut Child) {
+    let addr = SocketAddr::from(([127, 0, 0, 1], port));
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while Instant::now() < deadline {
+        if std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(200)).is_ok() {
+            return;
+        }
+        if let Some(status) = daemon.try_wait().expect("daemon status") {
+            panic!("daemon exited before listening on {addr}: {status}");
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    panic!("daemon did not listen on {addr} within 20s");
 }
 
 fn find_api_token(root: &Path) -> Option<PathBuf> {

@@ -1,7 +1,7 @@
 //! Ed25519 keypair: generation, serialization, signing.
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
-use rand::rngs::OsRng;
+use rand::{rngs::OsRng, RngCore};
 
 use crate::error::{CoreError, Result};
 
@@ -14,8 +14,10 @@ pub struct Keypair {
 impl Keypair {
     /// Generate a fresh keypair from OS randomness.
     pub fn generate() -> Self {
-        let signing = SigningKey::generate(&mut OsRng);
-        Self { signing }
+        // Seed from OsRng directly so this does not depend on the rand_core version ed25519-dalek uses.
+        let mut secret = [0u8; 32];
+        OsRng.fill_bytes(&mut secret);
+        Self::from_secret_bytes(&secret)
     }
 
     /// Reconstruct a keypair from its 32-byte secret key.

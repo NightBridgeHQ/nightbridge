@@ -278,15 +278,34 @@ impl NativeTransferReceiver {
         }
         crate::dto::validate_transfer_request(request)?;
 
-        fs::create_dir_all(self.incoming_dir(&request.transfer_id)).await?;
-        if self.manifest.state(&request.transfer_id)?.is_none() {
-            self.manifest.create_transfer(
+        match self.manifest.transfer(&request.transfer_id)? {
+            None => self.manifest.create_transfer(
                 &request.transfer_id,
                 &peer.fingerprint,
                 TransferDirection::Receive,
                 &request.files,
-            )?;
+            )?,
+            // H-2: only the peer that started a transfer may resume it, only while it
+            // is still open, and only with the exact files it originally offered.
+            Some(existing) => {
+                if existing.peer_fingerprint != peer.fingerprint {
+                    return Err(transfer_error("transfer id belongs to another peer"));
+                }
+                if existing.direction != TransferDirection::Receive {
+                    return Err(transfer_error("transfer id is not an incoming transfer"));
+                }
+                if !matches!(
+                    existing.state,
+                    TransferState::Pending | TransferState::Active | TransferState::Interrupted
+                ) {
+                    return Err(transfer_error("transfer is already finished"));
+                }
+                if !same_files(&self.manifest.files(&request.transfer_id)?, &request.files) {
+                    return Err(transfer_error("resumed transfer offers different files"));
+                }
+            }
         }
+        fs::create_dir_all(self.incoming_dir(&request.transfer_id)).await?;
         self.manifest.set_state(&request.transfer_id, TransferState::Active)?;
 
         Ok(AcceptTransfer { transfer_id: request.transfer_id.clone(), chunk_size: self.chunk_size })
@@ -320,7 +339,25 @@ impl NativeTransferReceiver {
             return Err(transfer_error("chunk hash mismatch"));
         }
 
+        // H-2: validate against the manifest before touching disk, so a chunk for an
+        // unknown file, outside the declared size, or for a closed transfer is never
+        // written, and verified bytes cannot be overwritten with different content.
+        if self.manifest.state(transfer_id)? != Some(TransferState::Active) {
+            return Err(transfer_error("transfer is not active"));
+        }
+        let overlaps =
+            self.manifest.verified_overlaps(transfer_id, file_id, offset, bytes.len() as u64)?;
         let path = self.incoming_file_path(transfer_id, file_id);
+        for range in overlaps {
+            let mut existing = vec![0_u8; range.length as usize];
+            let mut part = fs::File::open(&path).await?;
+            part.seek(std::io::SeekFrom::Start(range.offset)).await?;
+            part.read_exact(&mut existing).await?;
+            let start = (range.offset - offset) as usize;
+            if existing != bytes[start..start + existing.len()] {
+                return Err(transfer_error("chunk conflicts with already verified data"));
+            }
+        }
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).await?;
         }
@@ -403,6 +440,19 @@ impl NativeTransferReceiver {
     fn incoming_file_path(&self, transfer_id: &str, file_id: &str) -> PathBuf {
         self.incoming_dir(transfer_id).join(format!("{}.part", safe_component(file_id)))
     }
+}
+
+/// Whether a resumed request offers exactly the files recorded for the transfer.
+fn same_files(recorded: &[crate::manifest::ManifestFile], offered: &[FileOffer]) -> bool {
+    let mut offered = offered.iter().collect::<Vec<_>>();
+    offered.sort_by(|a, b| a.file_id.cmp(&b.file_id));
+    recorded.len() == offered.len()
+        && recorded.iter().zip(offered).all(|(recorded, offered)| {
+            recorded.file_id == offered.file_id
+                && recorded.file_name == offered.file_name
+                && recorded.size == offered.size
+                && recorded.blake3 == offered.blake3
+        })
 }
 
 async fn available_target_path(inbox_dir: &Path, file_name: &str) -> Result<PathBuf> {
@@ -609,6 +659,106 @@ mod tests {
 
         assert!(error.to_string().contains("chunk hash mismatch"));
         assert!(!temp.path().join("inbox/.incoming/native/tx/file-1.part").exists());
+    }
+
+    fn one_file_request(size: u64) -> RequestTransfer {
+        RequestTransfer {
+            transfer_id: "tx".to_string(),
+            files: vec![FileOffer {
+                file_id: "file-1".to_string(),
+                file_name: "f.bin".to_string(),
+                size,
+                blake3: None,
+            }],
+        }
+    }
+
+    fn other_peer() -> NativePeerInfo {
+        NativePeerInfo { fingerprint: "other-fingerprint".to_string(), ..peer() }
+    }
+
+    #[tokio::test]
+    async fn chunk_past_declared_size_is_rejected_before_write() {
+        // H-2: a huge offset must not create a giant sparse .part file.
+        let temp = TempDir::new().unwrap();
+        let receiver = NativeTransferReceiver::trusted(
+            temp.path().join("inbox"),
+            ManifestStore::open_in_memory().unwrap(),
+            peer().fingerprint,
+        );
+        receiver.accept_transfer(&peer(), &one_file_request(4)).await.unwrap();
+
+        let error = receiver.receive_chunk("tx", "file-1", 1 << 40, b"evil").await.unwrap_err();
+
+        assert!(error.to_string().contains("past file size"), "{error}");
+        assert!(!temp.path().join("inbox/.incoming/native/tx/file-1.part").exists());
+    }
+
+    #[tokio::test]
+    async fn chunk_for_unknown_file_or_inactive_transfer_is_rejected_before_write() {
+        let temp = TempDir::new().unwrap();
+        let receiver = NativeTransferReceiver::trusted(
+            temp.path().join("inbox"),
+            ManifestStore::open_in_memory().unwrap(),
+            peer().fingerprint,
+        );
+
+        assert!(receiver.receive_chunk("tx", "file-1", 0, b"data").await.is_err(), "no transfer");
+        receiver.accept_transfer(&peer(), &one_file_request(4)).await.unwrap();
+        assert!(receiver.receive_chunk("tx", "ghost", 0, b"data").await.is_err(), "unknown file");
+        assert!(!temp.path().join("inbox/.incoming/native/tx/ghost.part").exists());
+    }
+
+    #[tokio::test]
+    async fn verified_bytes_cannot_be_overwritten_but_identical_replay_is_harmless() {
+        let temp = TempDir::new().unwrap();
+        let receiver = NativeTransferReceiver::trusted(
+            temp.path().join("inbox"),
+            ManifestStore::open_in_memory().unwrap(),
+            peer().fingerprint,
+        );
+        receiver.accept_transfer(&peer(), &one_file_request(6)).await.unwrap();
+        receiver.receive_chunk("tx", "file-1", 0, b"good").await.unwrap();
+
+        let error = receiver.receive_chunk("tx", "file-1", 2, b"EVIL").await.unwrap_err();
+        assert!(error.to_string().contains("conflicts"), "{error}");
+        receiver.receive_chunk("tx", "file-1", 0, b"good").await.unwrap();
+        receiver.receive_chunk("tx", "file-1", 2, b"odxx").await.unwrap();
+        receiver.finish_transfer("tx").await.unwrap();
+
+        assert_eq!(fs::read(temp.path().join("inbox/f.bin")).await.unwrap(), b"goodxx");
+    }
+
+    #[tokio::test]
+    async fn resume_requires_same_peer_open_transfer_and_same_files() {
+        let temp = TempDir::new().unwrap();
+        let manifest_path = temp.path().join("manifest.db");
+        let open = |fingerprint: String| {
+            NativeTransferReceiver::trusted(
+                temp.path().join("inbox"),
+                ManifestStore::open(&manifest_path).unwrap(),
+                fingerprint,
+            )
+        };
+        open(peer().fingerprint).accept_transfer(&peer(), &one_file_request(4)).await.unwrap();
+
+        let hijack = open(other_peer().fingerprint)
+            .accept_transfer(&other_peer(), &one_file_request(4))
+            .await
+            .unwrap_err();
+        assert!(hijack.to_string().contains("another peer"), "{hijack}");
+
+        let changed = open(peer().fingerprint).accept_transfer(&peer(), &one_file_request(5)).await;
+        assert!(changed.unwrap_err().to_string().contains("different files"));
+
+        let receiver = open(peer().fingerprint);
+        receiver.accept_transfer(&peer(), &one_file_request(4)).await.unwrap();
+        receiver.receive_chunk("tx", "file-1", 0, b"data").await.unwrap();
+        receiver.finish_transfer("tx").await.unwrap();
+
+        let replay = open(peer().fingerprint).accept_transfer(&peer(), &one_file_request(4)).await;
+        assert!(replay.unwrap_err().to_string().contains("already finished"));
+        assert!(!temp.path().join("inbox/f (1).bin").exists());
     }
 
     #[tokio::test]

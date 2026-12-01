@@ -137,6 +137,9 @@ pub struct ResumeRequest {
     pub transfer_id: String,
 }
 
+/// Maximum length of a sender-chosen file id.
+pub const MAX_FILE_ID_LEN: usize = 64;
+
 /// Supported extensions in local preference order.
 pub fn default_extensions() -> Vec<String> {
     vec![EXT_RESUME_V1.to_string(), EXT_BLAKE3_V1.to_string()]
@@ -166,6 +169,13 @@ pub fn validate_transfer_request(request: &RequestTransfer) -> Result<()> {
     for file in &request.files {
         if file.file_id.trim().is_empty() {
             return Err(protocol_error("file id is required"));
+        }
+        // File ids name the on-disk `.part` file; restrict them so two ids can never
+        // map to the same path and overwrite each other's data (H-2).
+        if file.file_id.len() > MAX_FILE_ID_LEN
+            || !file.file_id.chars().all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_'))
+        {
+            return Err(protocol_error("file id must be 1-64 ASCII letters, digits, '-' or '_'"));
         }
         if !file_ids.insert(file.file_id.as_str()) {
             return Err(protocol_error("duplicate file id"));
@@ -256,6 +266,15 @@ mod tests {
         };
 
         assert!(validate_transfer_request(&request).is_err());
+    }
+
+    #[test]
+    fn transfer_request_rejects_unsafe_file_ids() {
+        for id in ["../x", "a.b", "a/b", "a b", &"x".repeat(MAX_FILE_ID_LEN + 1)] {
+            let request =
+                RequestTransfer { transfer_id: "tx".to_string(), files: vec![file_offer(id)] };
+            assert!(validate_transfer_request(&request).is_err(), "accepted {id:?}");
+        }
     }
 
     #[test]
