@@ -34,7 +34,8 @@ bash packaging/build-packages.sh
 
 - Config path: `/etc/night-bridge/config.toml`
 - State path: `/var/lib/night-bridge`
-- API token path: `/var/lib/night-bridge/api.token`
+- API token path: `/var/lib/night-bridge/config/night-bridge/api.token` (the
+  unit sets `XDG_CONFIG_HOME=/var/lib/night-bridge/config`)
 - Trust store: `/var/lib/night-bridge/trust.db`
 - Default inbox: `/var/lib/night-bridge/inbox`
 
@@ -44,8 +45,10 @@ root and inbox arguments.
 ## Ports
 
 - LocalSend v2 receive API: configured LocalSend port, commonly `53317/tcp`
-- Native QUIC listener: configured native port, commonly `53318/udp`
-- Daemon HTTP/gRPC API: configured API bind address
+- Native QUIC listener: `--native-port`, default `53400/udp`
+- Daemon gRPC API: `--api-grpc-port`, default `53500` on loopback
+- Daemon HTTP API and web dashboard: `--api-http-port`, default `53501` on
+  loopback (`http://127.0.0.1:53501/`)
 - Rendezvous client: outbound QUIC to the configured rendezvous URL
 
 Bind API ports to localhost unless an external reverse proxy or firewall policy

@@ -62,7 +62,7 @@ assets = [
 name = "night-bridge-daemon"
 summary = "Headless daemon for NightBridge"
 license = "AGPL-3.0-only"
-url = "https://github.com/<owner>/localsend-improvements"
+url = "https://github.com/NightBridgeHQ/nightbridge"
 
 [[package.metadata.generate-rpm.assets]]
 source = "../../target/release/night-bridge-daemon"

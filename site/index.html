@@ -54,6 +54,7 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="#try-alpha">Try alpha</a>
+        <a href="#dashboard">Dashboard</a>
         <a href="#service">Service</a>
         <a href="#technical">Technical</a>
         <a href="#status">Status</a>
@@ -65,7 +66,7 @@
     <main>
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">26.5.0-alpha.1 pre-release</p>
+          <p class="eyebrow">26.5.0-alpha.2 pre-release</p>
           <h1>Receive LocalSend files on a headless server.</h1>
           <p class="hero-lede">
             NightBridge is a LocalSend-compatible daemon for your NAS, homelab,
@@ -106,6 +107,12 @@
             The alpha path is intentionally small: get the daemon running,
             send from LocalSend, then approve trusted senders.
           </p>
+          <p class="upgrade-note">
+            <strong>Upgrading from alpha.1?</strong> Upgrade every NightBridge
+            host at the same time. alpha.2 changes the Native Mesh handshake,
+            so mixed versions cannot pair or send to each other. Sending from
+            the official LocalSend apps is not affected.
+          </p>
         </div>
 
         <div class="steps-grid">
@@ -113,22 +120,22 @@
             <span class="step-number">1</span>
             <h3>Install from release assets</h3>
             <pre><code>curl -fsSL https://raw.githubusercontent.com/NightBridgeHQ/nightbridge/main/install.sh | \
-  sh -s -- --version 26.5.0-alpha.1</code></pre>
-            <p class="note">The installer downloads a platform tarball, verifies SHA256SUMS, and installs the CLI, daemon, TUI, and nbrg shortcut.</p>
+  sh -s -- --version 26.5.0-alpha.2</code></pre>
+            <p class="note">The installer downloads a platform tarball, verifies SHA256SUMS, and installs the CLI, daemon, TUI, and nbrg shortcut. With <a href="https://docs.sigstore.dev/cosign/system_config/installation/">cosign</a> installed it also checks that SHA256SUMS was signed by the NightBridge release workflow; add <code>--require-signature</code> to make that mandatory.</p>
           </article>
 
           <article class="step-panel">
             <span class="step-number">1b</span>
             <h3>Or run the container preview</h3>
-            <pre><code>docker pull ghcr.io/nightbridgehq/nightbridge:26.5.0-alpha.1
+            <pre><code>docker pull ghcr.io/nightbridgehq/nightbridge:26.5.0-alpha.2
 docker run --rm \
   --network host \
   -v nightbridge-data:/var/lib/night-bridge \
-  ghcr.io/nightbridgehq/nightbridge:26.5.0-alpha.1 \
+  ghcr.io/nightbridgehq/nightbridge:26.5.0-alpha.2 \
   --alias "Home Server" \
   --localsend-receive-policy trusted \
   --inbox /var/lib/night-bridge/inbox</code></pre>
-            <p class="note">On Linux, host networking keeps LocalSend discovery and native UDP ports visible on the LAN. Pin <code>:26.5.0-alpha.1</code> for the stable alpha image, or use <code>:develop</code> to track the latest build &mdash; today they point to the same image.</p>
+            <p class="note">On Linux, host networking keeps LocalSend discovery and native UDP ports visible on the LAN. Pin <code>:26.5.0-alpha.2</code> for the stable alpha image, or use <code>:develop</code> to track the latest build &mdash; today they point to the same image.</p>
           </article>
 
           <article class="step-panel">
@@ -161,6 +168,48 @@ night-bridge peers approve-local-send &lt;fingerprint&gt; \
         </div>
       </section>
 
+      <section id="dashboard" class="section dashboard">
+        <div class="section-heading">
+          <p class="eyebrow">Dashboard</p>
+          <h2>Check the inbox from a browser.</h2>
+          <p>
+            The daemon serves a small web dashboard on loopback port
+            <code>53501</code>: daemon status, peers, and received files. On a
+            headless server, open it through an SSH tunnel and paste the API
+            token once.
+          </p>
+        </div>
+
+        <picture class="dashboard-shot">
+          <source srcset="dashboard-dark.webp" media="(prefers-color-scheme: dark)">
+          <img
+            src="dashboard-light.webp"
+            width="1200"
+            height="640"
+            loading="lazy"
+            alt="NightBridge dashboard for a daemon named Home NAS: online, four received files in the inbox with their dates and sizes."
+          >
+        </picture>
+
+        <div class="steps-grid">
+          <article class="step-panel">
+            <h3>Open it from your laptop</h3>
+            <pre><code>ssh -L 53501:127.0.0.1:53501 you@home-server
+# then browse to http://127.0.0.1:53501/</code></pre>
+            <p class="note">The dashboard only listens on loopback; the tunnel keeps it off the LAN.</p>
+          </article>
+
+          <article class="step-panel">
+            <h3>Paste the API token</h3>
+            <pre><code># Linux, daemon run as your user
+cat ~/.config/night-bridge/api.token
+# Debian package / systemd service
+sudo cat /var/lib/night-bridge/config/night-bridge/api.token</code></pre>
+            <p class="note">Every API call requires this token; the browser keeps it locally.</p>
+          </article>
+        </div>
+      </section>
+
       <section id="service" class="section service-guide">
         <div class="section-heading">
           <p class="eyebrow">Run it as a service</p>
@@ -179,7 +228,7 @@ night-bridge peers approve-local-send &lt;fingerprint&gt; \
             <h3>Linux and macOS install</h3>
             <pre><code>mkdir -p "$HOME/.local/bin"
 curl -fsSL https://raw.githubusercontent.com/NightBridgeHQ/nightbridge/main/install.sh | \
-  sh -s -- --version 26.5.0-alpha.1 \
+  sh -s -- --version 26.5.0-alpha.2 \
   --install-dir "$HOME/.local/bin"</code></pre>
             <p class="note">The curl installer supports Linux and macOS release tarballs.</p>
           </article>
@@ -202,16 +251,16 @@ systemctl status night-bridge.service</code></pre>
 
           <article class="service-panel">
             <h3>Docker / GHCR preview</h3>
-            <pre><code>docker pull ghcr.io/nightbridgehq/nightbridge:26.5.0-alpha.1
+            <pre><code>docker pull ghcr.io/nightbridgehq/nightbridge:26.5.0-alpha.2
 docker run -d --name nightbridge \
   --restart unless-stopped \
   --network host \
   -v nightbridge-data:/var/lib/night-bridge \
-  ghcr.io/nightbridgehq/nightbridge:26.5.0-alpha.1 \
+  ghcr.io/nightbridgehq/nightbridge:26.5.0-alpha.2 \
   --alias "Home Server" \
   --localsend-receive-policy trusted \
   --inbox /var/lib/night-bridge/inbox</code></pre>
-            <p class="note">Use the published GHCR image for a containerized Linux preview instead of host binaries. Pin <code>:26.5.0-alpha.1</code> for the stable alpha, or <code>:develop</code> for the most recent build &mdash; today they are identical.</p>
+            <p class="note">Use the published GHCR image for a containerized Linux preview instead of host binaries. Pin <code>:26.5.0-alpha.2</code> for the stable alpha, or <code>:develop</code> for the most recent build &mdash; today they are identical.</p>
           </article>
 
           <article class="service-panel">
@@ -350,8 +399,8 @@ night-bridge send --native --peer "Server" ./file.zip</code></pre>
             <span class="status-badge ready">Alpha ready</span>
             <h3>Operator surfaces</h3>
             <p>
-              CLI, TUI, HTTP/gRPC API, Docker, systemd, DEB packaging,
-              checksums, and SBOM are part of the release path.
+              CLI, TUI, web dashboard, HTTP/gRPC API, Docker, systemd, DEB
+              packaging, signed checksums, and SBOM are part of the release path.
             </p>
           </article>
 
@@ -409,6 +458,10 @@ night-bridge send --native --peer "Server" ./file.zip</code></pre>
             <span role="cell">Published</span>
           </div>
           <div class="artifact-row" role="row">
+            <span role="cell">SHA256SUMS signature (Sigstore)</span>
+            <span role="cell">Published from alpha.2</span>
+          </div>
+          <div class="artifact-row" role="row">
             <span role="cell">Windows artifact</span>
             <span role="cell">Pre-release validation path</span>
           </div>
@@ -433,16 +486,27 @@ night-bridge send --native --peer "Server" ./file.zip</code></pre>
           <article>
             <h3>LocalSend interop</h3>
             <p>
-              Manual bidirectional official-app validation covers Android,
-              iOS, macOS, Windows, and Linux LocalSend clients.
+              Manual bidirectional official-app validation for alpha.1 covered
+              Android, iOS, macOS, Windows, and Linux LocalSend clients.
             </p>
           </article>
           <article>
             <h3>Release assets</h3>
             <p>
               Final preflight, CI, installer smoke, Docker smoke, DEB/systemd
-              smoke, checksums, and SBOM generation passed for the alpha
-              release path.
+              smoke, checksums, and SBOM generation passed for alpha.1.
+              alpha.2 ships through the same automated pipeline, now with
+              signed checksums.
+            </p>
+          </article>
+          <article>
+            <h3>alpha.2 security update</h3>
+            <p>
+              Fixes for 21 dependency advisories, native resume replay,
+              handshake transcript signing, and LocalSend session limits ship
+              with regression tests on Linux, macOS, and Windows CI. The
+              cross-machine Native Mesh soak above is from alpha.1 and is
+              re-run before the beta.
             </p>
           </article>
         </div>

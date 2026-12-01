@@ -10,7 +10,7 @@ Symptoms:
 Checks:
 
 ```bash
-ls -l /var/lib/night-bridge/api.token
+sudo ls -l /var/lib/night-bridge/config/night-bridge/api.token
 systemctl status night-bridge.service
 ```
 
