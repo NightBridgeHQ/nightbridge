@@ -91,6 +91,7 @@ fn router(state: HttpState) -> Router {
         .route("/api/v1/events", get(events))
         .route("/", get(webui_index))
         .route("/assets/*path", get(webui_asset))
+        .layer(axum::middleware::from_fn(desktop_cors))
         .fallback(webui_fallback)
         .with_state(state)
 }
@@ -689,6 +690,49 @@ impl SendTransferDto {
     }
 }
 
+/// Origins of the bundled Tauri desktop app: `tauri://localhost` on macOS and
+/// Linux, `http(s)://tauri.localhost` on Windows. Only these get CORS headers,
+/// so an arbitrary web page in a browser still cannot read the API.
+const DESKTOP_ORIGINS: &[&str] =
+    &["tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"];
+
+/// CORS for the desktop app. It sends `Authorization`, so the webview issues a
+/// preflight `OPTIONS` before every request; answer it for desktop origins and
+/// tag their real responses. Every endpoint still requires the bearer token.
+async fn desktop_cors(request: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    let origin = request
+        .headers()
+        .get(header::ORIGIN)
+        .filter(|origin| {
+            DESKTOP_ORIGINS.iter().any(|allowed| origin.as_bytes() == allowed.as_bytes())
+        })
+        .cloned();
+    let Some(origin) = origin else {
+        return next.run(request).await;
+    };
+
+    let mut response = if request.method() == axum::http::Method::OPTIONS {
+        let mut preflight = StatusCode::NO_CONTENT.into_response();
+        let headers = preflight.headers_mut();
+        headers.insert(
+            header::ACCESS_CONTROL_ALLOW_METHODS,
+            header::HeaderValue::from_static("GET, POST"),
+        );
+        headers.insert(
+            header::ACCESS_CONTROL_ALLOW_HEADERS,
+            header::HeaderValue::from_static("authorization, content-type, accept"),
+        );
+        headers.insert(header::ACCESS_CONTROL_MAX_AGE, header::HeaderValue::from_static("600"));
+        preflight
+    } else {
+        next.run(request).await
+    };
+    let headers = response.headers_mut();
+    headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin);
+    headers.append(header::VARY, header::HeaderValue::from_static("origin"));
+    response
+}
+
 #[derive(Serialize)]
 struct SendResponseDto {
     transfer_id: String,
@@ -723,6 +767,50 @@ mod tests {
 
     use super::*;
     use crate::{events::DaemonEvent, Args};
+
+    #[tokio::test]
+    async fn cors_answers_preflight_only_for_desktop_origins() {
+        let fixture = HttpFixture::start().await;
+        let url = format!("http://{}/api/v1/status", fixture.runtime.local_addr());
+        let client = reqwest::Client::new();
+        let preflight = |origin: &'static str| {
+            client
+                .request(reqwest::Method::OPTIONS, &url)
+                .header("Origin", origin)
+                .header("Access-Control-Request-Method", "GET")
+                .header("Access-Control-Request-Headers", "authorization")
+                .send()
+        };
+
+        for origin in ["tauri://localhost", "http://tauri.localhost"] {
+            let response = preflight(origin).await.unwrap();
+            assert_eq!(response.status(), StatusCode::NO_CONTENT, "{origin}");
+            assert_eq!(response.headers()["access-control-allow-origin"], origin);
+            assert!(response.headers()["access-control-allow-headers"]
+                .to_str()
+                .unwrap()
+                .contains("authorization"));
+        }
+
+        let evil = preflight("https://evil.example").await.unwrap();
+        assert!(evil.headers().get("access-control-allow-origin").is_none());
+
+        // The token is still required: CORS only lets the desktop app read responses.
+        let unauthenticated =
+            client.get(&url).header("Origin", "tauri://localhost").send().await.unwrap();
+        assert_eq!(unauthenticated.status(), StatusCode::UNAUTHORIZED);
+        assert_eq!(unauthenticated.headers()["access-control-allow-origin"], "tauri://localhost");
+        let ok = client
+            .get(&url)
+            .header("Origin", "tauri://localhost")
+            .bearer_auth("test-token")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(ok.status(), StatusCode::OK);
+        assert_eq!(ok.headers()["access-control-allow-origin"], "tauri://localhost");
+        fixture.stop().await;
+    }
 
     #[tokio::test]
     async fn http_rejects_missing_bearer_token() {
