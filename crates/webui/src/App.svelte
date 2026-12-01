@@ -70,19 +70,54 @@
   function stopStandalone(): void {
     void stopStandaloneDaemon();
   }
+
+  // Same units as the TUI (crates/tui/src/theme.rs human_bytes).
+  function humanBytes(bytes: number): string {
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    if (bytes < 1024) return `${bytes} B`;
+    let value = bytes;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit += 1;
+    }
+    return `${value.toFixed(1)} ${units[unit]}`;
+  }
+
+  function formatDate(unixSeconds: number): string {
+    return new Date(unixSeconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
 </script>
 
 <main class="shell">
   <header class="topbar">
-    <div>
-      <h1>NightBridge</h1>
-      <p>{snapshot?.status.alias ?? "Daemon dashboard"}</p>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 100 100" role="img" aria-label="NightBridge logo">
+        <circle class="nb-moon" cx="61" cy="23" r="9"></circle>
+        <g class="nb-struct" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 50 H84"></path>
+          <path d="M32 78 Q34 56 50 48 Q66 56 68 78"></path>
+          <path d="M23 50 V80 M77 50 V80"></path>
+        </g>
+        <circle class="nb-node" cx="16" cy="50" r="4"></circle>
+        <circle class="nb-node" cx="84" cy="50" r="4"></circle>
+        <circle class="nb-accent" cx="50" cy="46.5" r="3.4"></circle>
+      </svg>
+      <div>
+        <h1>NightBridge</h1>
+        <p>{snapshot?.status.alias ?? "Daemon dashboard"}</p>
+      </div>
     </div>
-    <button type="button" on:click={() => void refreshSnapshot().then(connectEvents)}>Refresh</button>
+    <div class="topbar-actions">
+      <span class="pill" class:connected={state.connection === "connected"} class:error={state.connection === "error"}>
+        {statusValue}
+      </span>
+      <button type="button" on:click={() => void refreshSnapshot().then(connectEvents)}>Refresh</button>
+    </div>
   </header>
 
   {#if showDesktopSetup}
-    <section class="desktop-setup" aria-label="Desktop connection setup">
+    <section class="desktop-setup card" aria-label="Desktop connection setup">
       <div class="mode-switch" role="group" aria-label="Desktop mode">
         <button
           type="button"
@@ -113,7 +148,7 @@
       {/if}
 
       <div class="actions">
-        <button type="button" on:click={saveDesktopConnection}>
+        <button type="button" class="primary" on:click={saveDesktopConnection}>
           {modeInput === "standalone" ? "Start" : "Connect"}
         </button>
         {#if state.guiMode === "standalone" && state.standalone === "running"}
@@ -125,22 +160,22 @@
   {/if}
 
   <section class="summary" aria-label="Daemon summary">
-    <article>
+    <article class="card">
       <span>Daemon</span>
       <strong>{statusValue}</strong>
       <small>{snapshot?.status.version ?? state.error ?? standaloneLabel}</small>
     </article>
-    <article>
+    <article class="card">
       <span>Peers</span>
       <strong>{trustedCount + lanCount}</strong>
       <small>{trustedCount} trusted, {lanCount} LAN</small>
     </article>
-    <article>
+    <article class="card">
       <span>Transfers</span>
       <strong>{transferCount}</strong>
       <small>Active sessions</small>
     </article>
-    <article>
+    <article class="card">
       <span>Inbox</span>
       <strong>{inboxCount}</strong>
       <small>Received files</small>
@@ -161,14 +196,14 @@
       {/each}
     </nav>
 
-    <div class="panel">
+    <div class="panel card">
       {#if activeTab === "Dashboard"}
         <h2>Dashboard</h2>
         <dl class="facts">
-          <div><dt>Fingerprint</dt><dd>{snapshot?.status.fingerprint ?? "Not connected"}</dd></div>
-          <div><dt>Inbox</dt><dd>{snapshot?.status.inbox_dir ?? "Not loaded"}</dd></div>
-          <div><dt>LocalSend</dt><dd>{snapshot?.status.localsend_port ?? "-"}</dd></div>
-          <div><dt>Native</dt><dd>{snapshot?.status.native_port ?? "-"}</dd></div>
+          <div><dt>Fingerprint</dt><dd class:mono={snapshot} class:placeholder={!snapshot}>{snapshot?.status.fingerprint ?? "Not connected"}</dd></div>
+          <div><dt>Inbox</dt><dd class:mono={snapshot} class:placeholder={!snapshot}>{snapshot?.status.inbox_dir ?? "Not loaded"}</dd></div>
+          <div><dt>LocalSend port</dt><dd class:mono={snapshot} class:placeholder={!snapshot}>{snapshot?.status.localsend_port ?? "–"}</dd></div>
+          <div><dt>Native port</dt><dd class:mono={snapshot} class:placeholder={!snapshot}>{snapshot?.status.native_port ?? "–"}</dd></div>
         </dl>
         {#if state.lastEvent}
           <p class="event">Last event: {state.lastEvent.type ?? "daemon"}</p>
@@ -185,14 +220,14 @@
         <div class="table">
           {#each snapshot?.trustedPeers ?? [] as peer}
             <div class="row">
-              <span>{peer.label || peer.fingerprint}</span>
+              <span class:mono={!peer.label}>{peer.label || peer.fingerprint}</span>
               <small>{peer.policy}</small>
             </div>
           {/each}
           {#each snapshot?.lanPeers ?? [] as peer}
             <div class="row">
               <span>{peer.alias}</span>
-              <small>{peer.address}:{peer.port}</small>
+              <small class="mono">{peer.address}:{peer.port}</small>
             </div>
           {/each}
           {#if trustedCount + lanCount === 0}<p class="empty">No peers loaded</p>{/if}
@@ -215,9 +250,10 @@
         <h2>Inbox</h2>
         <div class="table">
           {#each snapshot?.inbox ?? [] as entry}
-            <div class="row">
+            <div class="row file">
               <span>{entry.file_name}</span>
-              <small>{entry.size} bytes</small>
+              <small class="modified">{formatDate(entry.modified_unix_seconds)}</small>
+              <small title={`${entry.size} bytes`}>{humanBytes(entry.size)}</small>
             </div>
           {/each}
           {#if inboxCount === 0}<p class="empty">Inbox is empty</p>{/if}
@@ -243,12 +279,12 @@
             <input id="api-token" type="password" bind:value={tokenInput} autocomplete="off" />
           {/if}
           {#if state.isDesktop}
-            <button type="button" on:click={saveDesktopConnection}>Save connection</button>
+            <button type="button" class="primary" on:click={saveDesktopConnection}>Save connection</button>
             {#if state.guiMode === "standalone" && state.standalone === "running"}
               <button type="button" on:click={stopStandalone}>Stop standalone daemon</button>
             {/if}
           {:else}
-            <button type="submit">Save token</button>
+            <button type="submit" class="primary">Save token</button>
           {/if}
         </form>
         {#if state.error}<p class="error">{state.error}</p>{/if}

@@ -9,6 +9,8 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/ibm-plex-sans": "5.3.0",
     "@sveltejs/vite-plugin-svelte": "7.1.2",
     "@tauri-apps/api": "^2.0.0",
     "svelte": "5.59.2",
