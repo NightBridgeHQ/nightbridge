@@ -6,7 +6,25 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
-- No unreleased changes yet.
+### Security
+
+- Clear 21 RustSEC advisories (quinn-proto, quinn-udp, rustls, rustls-webpki,
+  webpki-roots, h2, url, crossbeam-epoch, libsqlite3-sys, curve25519-dalek,
+  quick-xml) and the WebUI npm advisories.
+- Native resume validates every chunk against the manifest before writing:
+  the transfer must be active, the file must be known, and the chunk must lie
+  inside the declared size. Verified bytes can no longer be overwritten with
+  different content. Only the original peer can resume a transfer, only while
+  it is open, and only with the same files; finished transfers cannot be
+  replayed. File ids are limited to `[A-Za-z0-9_-]{1,64}` (H-2).
+- The native identity proof now signs the whole `Hello` transcript (protocol
+  version, nonce, extensions), and receivers reject other protocol versions,
+  so extension or version tampering fails the handshake (M-1).
+
+### Changed
+
+- **Breaking for Native Mesh:** the identity proof format is now v2. Upgrade
+  both ends together; an `alpha.1` sender is rejected by a newer receiver.
 
 ## [26.5.0-alpha.1] - 2026-05-29
 

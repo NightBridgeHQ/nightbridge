@@ -14,7 +14,10 @@ use crate::dto::{Hello, PROTOCOL_VERSION};
 use crate::{NativeError, Result};
 
 /// Domain-separation context mixed into every native identity proof.
-const IDENTITY_PROOF_CONTEXT: &[u8] = b"nightbridge-native-identity-proof-v1";
+///
+/// v2 signs the whole `Hello` transcript (version, nonce, extensions), not just
+/// the public key, so a tampered or downgraded negotiation fails the proof (M-1).
+const IDENTITY_PROOF_CONTEXT: &[u8] = b"nightbridge-native-identity-proof-v2";
 
 /// TLS exporter label used to derive the channel binding for the identity proof.
 pub const CHANNEL_BINDING_LABEL: &[u8] = b"nightbridge native identity proof v1";
@@ -36,41 +39,69 @@ pub fn random_session_nonce() -> Vec<u8> {
     nonce
 }
 
-/// Build the bytes a peer must sign to prove possession of `peer_pubkey`, bound to
-/// this session's `channel_binding`.
-pub fn identity_proof_message(peer_pubkey: &[u8; 32], channel_binding: &[u8]) -> Vec<u8> {
-    let mut message = Vec::with_capacity(
-        IDENTITY_PROOF_CONTEXT.len() + peer_pubkey.len() + channel_binding.len(),
-    );
+/// Build the bytes a peer signs to prove possession of `hello.pubkey`: every
+/// negotiated `Hello` field except the proof itself, bound to this session's
+/// `channel_binding`. Variable-length fields are length-prefixed so distinct
+/// transcripts cannot encode to the same bytes.
+pub fn hello_transcript(hello: &Hello, channel_binding: &[u8]) -> Vec<u8> {
+    fn put(message: &mut Vec<u8>, bytes: &[u8]) {
+        message.extend_from_slice(&(bytes.len() as u32).to_be_bytes());
+        message.extend_from_slice(bytes);
+    }
+
+    let mut message = Vec::new();
     message.extend_from_slice(IDENTITY_PROOF_CONTEXT);
-    message.extend_from_slice(peer_pubkey);
-    message.extend_from_slice(channel_binding);
+    put(&mut message, channel_binding);
+    message.extend_from_slice(&hello.protocol_version.to_be_bytes());
+    message.extend_from_slice(&hello.pubkey);
+    put(&mut message, &hello.nonce);
+    message.extend_from_slice(&(hello.extensions.len() as u32).to_be_bytes());
+    for extension in &hello.extensions {
+        put(&mut message, extension.as_bytes());
+    }
     message
 }
 
-/// Sign an identity proof for `channel_binding` using the local identity keypair.
-pub fn sign_identity_proof(keypair: &Keypair, channel_binding: &[u8]) -> Vec<u8> {
-    let message = identity_proof_message(&keypair.public_bytes(), channel_binding);
-    keypair.sign(&message).to_bytes().to_vec()
+/// Build a `Hello` that carries an identity proof over its own transcript, bound
+/// to `channel_binding`.
+pub fn build_authenticated_hello(
+    keypair: &Keypair,
+    alias: String,
+    nonce: Vec<u8>,
+    extensions: Vec<String>,
+    channel_binding: &[u8],
+) -> Hello {
+    let mut hello = Hello {
+        protocol_version: PROTOCOL_VERSION,
+        alias,
+        pubkey: keypair.public_bytes(),
+        nonce,
+        extensions,
+        identity_proof: Vec::new(),
+    };
+    hello.identity_proof =
+        keypair.sign(&hello_transcript(&hello, channel_binding)).to_bytes().to_vec();
+    hello
 }
 
-/// Verify a peer's identity proof against the public key it claims and this
-/// session's `channel_binding`. Returns an error if the public key or signature
-/// bytes are malformed or the signature does not verify.
-pub fn verify_identity_proof(
-    peer_pubkey: &[u8; 32],
-    channel_binding: &[u8],
-    signature_bytes: &[u8],
-) -> Result<()> {
-    let signature = Signature::from_slice(signature_bytes).map_err(|error| {
+/// Verify that a received `Hello` speaks this protocol version and proves
+/// possession of its claimed public key over its whole transcript for this
+/// session's `channel_binding`. Reject before granting any trust.
+pub fn authenticate_hello(hello: &Hello, channel_binding: &[u8]) -> Result<()> {
+    if hello.protocol_version != PROTOCOL_VERSION {
+        return Err(NativeError::Protocol(format!(
+            "unsupported native protocol version {}",
+            hello.protocol_version
+        )));
+    }
+    let signature = Signature::from_slice(&hello.identity_proof).map_err(|error| {
         NativeError::Crypto(format!("invalid identity proof signature: {error}"))
     })?;
-    let verifying_key = VerifyingKey::from_bytes(peer_pubkey)
+    let verifying_key = VerifyingKey::from_bytes(&hello.pubkey)
         .map_err(|error| NativeError::Crypto(format!("invalid peer public key: {error}")))?;
-    let message = identity_proof_message(peer_pubkey, channel_binding);
-    verifying_key.verify_strict(&message, &signature).map_err(|error| {
-        NativeError::Crypto(format!("identity proof verification failed: {error}"))
-    })
+    verifying_key.verify_strict(&hello_transcript(hello, channel_binding), &signature).map_err(
+        |error| NativeError::Crypto(format!("identity proof verification failed: {error}")),
+    )
 }
 
 /// Derive the identity-proof channel binding from a live QUIC/TLS connection.
@@ -87,87 +118,113 @@ pub fn connection_channel_binding(
     Ok(binding)
 }
 
-/// Build a `Hello` that carries an identity proof bound to `channel_binding`.
-pub fn build_authenticated_hello(
-    keypair: &Keypair,
-    alias: String,
-    nonce: Vec<u8>,
-    extensions: Vec<String>,
-    channel_binding: &[u8],
-) -> Hello {
-    Hello {
-        protocol_version: PROTOCOL_VERSION,
-        alias,
-        pubkey: keypair.public_bytes(),
-        nonce,
-        extensions,
-        identity_proof: sign_identity_proof(keypair, channel_binding),
-    }
-}
-
-/// Verify that a received `Hello` proves possession of its claimed public key for
-/// this session's `channel_binding`. Reject before granting any trust.
-pub fn authenticate_hello(hello: &Hello, channel_binding: &[u8]) -> Result<()> {
-    verify_identity_proof(&hello.pubkey, channel_binding, &hello.identity_proof)
-}
-
 #[cfg(test)]
 mod tests {
     use lsi_core::identity::Keypair;
 
-    use super::{sign_identity_proof, verify_identity_proof};
-
-    #[test]
-    fn accepts_proof_from_correct_key_and_binding() {
-        let keypair = Keypair::generate();
-        let binding = [9_u8; 32];
-
-        let proof = sign_identity_proof(&keypair, &binding);
-
-        assert!(verify_identity_proof(&keypair.public_bytes(), &binding, &proof).is_ok());
-    }
-
-    #[test]
-    fn rejects_proof_signed_by_a_different_key() {
-        // The attacker possesses their own key but claims the victim's public key.
-        let victim = Keypair::generate();
-        let attacker = Keypair::generate();
-        let binding = [9_u8; 32];
-
-        let forged = sign_identity_proof(&attacker, &binding);
-
-        assert!(verify_identity_proof(&victim.public_bytes(), &binding, &forged).is_err());
-    }
-
-    #[test]
-    fn rejects_proof_bound_to_a_different_channel() {
-        // A proof captured from one session must not validate on another (relay/replay).
-        let keypair = Keypair::generate();
-
-        let proof = sign_identity_proof(&keypair, &[1_u8; 32]);
-
-        assert!(verify_identity_proof(&keypair.public_bytes(), &[2_u8; 32], &proof).is_err());
-    }
-
-    #[test]
-    fn rejects_malformed_signature_bytes() {
-        let keypair = Keypair::generate();
-
-        assert!(verify_identity_proof(&keypair.public_bytes(), &[0_u8; 32], &[0_u8; 10]).is_err());
-    }
-
-    #[test]
-    fn rejects_malformed_public_key_bytes() {
-        let keypair = Keypair::generate();
-        let proof = sign_identity_proof(&keypair, &[3_u8; 32]);
-        // A public key that is not a valid Ed25519 point must be rejected, not panic.
-        let not_a_point = [0xff_u8; 32];
-
-        assert!(verify_identity_proof(&not_a_point, &[3_u8; 32], &proof).is_err());
-    }
-
     use super::{authenticate_hello, build_authenticated_hello, random_session_nonce};
-    use crate::dto::default_extensions;
+    use crate::dto::{default_extensions, Hello, EXT_ZSTD_V1};
+
+    const BINDING: [u8; 32] = [5_u8; 32];
+
+    fn hello(keypair: &Keypair) -> Hello {
+        build_authenticated_hello(
+            keypair,
+            "nas".to_string(),
+            b"session-nonce".to_vec(),
+            default_extensions(),
+            &BINDING,
+        )
+    }
+
+    #[test]
+    fn accepts_hello_signed_by_its_key_under_its_binding() {
+        let keypair = Keypair::generate();
+        let hello = hello(&keypair);
+
+        assert_eq!(hello.pubkey, keypair.public_bytes());
+        assert!(authenticate_hello(&hello, &BINDING).is_ok());
+    }
+
+    #[test]
+    fn rejects_hello_claiming_a_different_key() {
+        // The attacker signs with their own key but claims the victim's public key.
+        let victim = Keypair::generate();
+        let mut forged = hello(&Keypair::generate());
+        forged.pubkey = victim.public_bytes();
+
+        assert!(authenticate_hello(&forged, &BINDING).is_err());
+    }
+
+    #[test]
+    fn rejects_hello_replayed_on_a_different_channel() {
+        // A relay that replays this Hello on its own session has a different binding.
+        let hello = hello(&Keypair::generate());
+
+        assert!(authenticate_hello(&hello, &[6_u8; 32]).is_err());
+    }
+
+    #[test]
+    fn rejects_tampered_extensions() {
+        // M-1: stripping or adding extensions in transit must break the proof.
+        let keypair = Keypair::generate();
+        let mut stripped = hello(&keypair);
+        stripped.extensions.pop();
+        let mut added = hello(&keypair);
+        added.extensions.push(EXT_ZSTD_V1.to_string());
+
+        assert!(authenticate_hello(&stripped, &BINDING).is_err());
+        assert!(authenticate_hello(&added, &BINDING).is_err());
+    }
+
+    #[test]
+    fn rejects_tampered_nonce() {
+        let mut hello = hello(&Keypair::generate());
+        hello.nonce = b"other-nonce".to_vec();
+
+        assert!(authenticate_hello(&hello, &BINDING).is_err());
+    }
+
+    #[test]
+    fn rejects_other_protocol_version_even_with_valid_signature() {
+        // M-1: a downgraded version is refused, not just one with a bad signature.
+        let keypair = Keypair::generate();
+        let mut hello = hello(&keypair);
+        hello.protocol_version += 1;
+        hello.identity_proof =
+            keypair.sign(&super::hello_transcript(&hello, &BINDING)).to_bytes().to_vec();
+
+        let error = authenticate_hello(&hello, &BINDING).unwrap_err();
+        assert!(error.to_string().contains("unsupported native protocol version"));
+    }
+
+    #[test]
+    fn extension_boundaries_are_unambiguous() {
+        // ["ab", "c"] and ["a", "bc"] must not produce the same transcript.
+        let keypair = Keypair::generate();
+        let mut first = hello(&keypair);
+        first.extensions = vec!["ab".to_string(), "c".to_string()];
+        let mut second = first.clone();
+        second.extensions = vec!["a".to_string(), "bc".to_string()];
+
+        assert_ne!(
+            super::hello_transcript(&first, &BINDING),
+            super::hello_transcript(&second, &BINDING)
+        );
+    }
+
+    #[test]
+    fn rejects_malformed_signature_and_public_key_bytes() {
+        let keypair = Keypair::generate();
+        let mut short_sig = hello(&keypair);
+        short_sig.identity_proof = vec![0_u8; 10];
+        // A public key that is not a valid Ed25519 point must be rejected, not panic.
+        let mut bad_key = hello(&keypair);
+        bad_key.pubkey = [0xff_u8; 32];
+
+        assert!(authenticate_hello(&short_sig, &BINDING).is_err());
+        assert!(authenticate_hello(&bad_key, &BINDING).is_err());
+    }
 
     #[test]
     fn session_nonce_is_nonempty_and_unpredictable() {
@@ -177,38 +234,5 @@ mod tests {
         assert!(!first.is_empty());
         // Two random 32-byte nonces colliding is cryptographically negligible.
         assert_ne!(first, second);
-    }
-
-    #[test]
-    fn authenticated_hello_carries_a_proof_that_verifies_under_its_binding() {
-        let keypair = Keypair::generate();
-        let binding = [5_u8; 32];
-
-        let hello = build_authenticated_hello(
-            &keypair,
-            "nas".to_string(),
-            b"session-nonce".to_vec(),
-            default_extensions(),
-            &binding,
-        );
-
-        assert_eq!(hello.pubkey, keypair.public_bytes());
-        assert!(authenticate_hello(&hello, &binding).is_ok());
-    }
-
-    #[test]
-    fn authenticated_hello_is_rejected_under_a_different_binding() {
-        let keypair = Keypair::generate();
-
-        let hello = build_authenticated_hello(
-            &keypair,
-            "nas".to_string(),
-            b"session-nonce".to_vec(),
-            default_extensions(),
-            &[5_u8; 32],
-        );
-
-        // A relay that replays this Hello on its own session has a different binding.
-        assert!(authenticate_hello(&hello, &[6_u8; 32]).is_err());
     }
 }
