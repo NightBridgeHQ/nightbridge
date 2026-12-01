@@ -14,15 +14,15 @@ FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && groupadd --system lsi \
-    && useradd --system --gid lsi --home-dir /var/lib/night-bridge --create-home --shell /usr/sbin/nologin lsi \
-    && install -d -o lsi -g lsi -m 0750 /var/lib/night-bridge
+    && groupadd --system nightbridge \
+    && useradd --system --gid nightbridge --home-dir /var/lib/night-bridge --create-home --shell /usr/sbin/nologin nightbridge \
+    && install -d -o nightbridge -g nightbridge -m 0750 /var/lib/night-bridge
 
 COPY --from=build /workspace/target/release/night-bridge-daemon /usr/local/bin/night-bridge-daemon
 COPY --from=build /workspace/target/release/night-bridge /usr/local/bin/night-bridge
 COPY --from=build /workspace/target/release/night-bridge-tui /usr/local/bin/night-bridge-tui
 
-USER lsi
+USER nightbridge
 WORKDIR /var/lib/night-bridge
 
 ENV XDG_CONFIG_HOME=/var/lib/night-bridge/config

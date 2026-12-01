@@ -103,9 +103,9 @@ mod tests {
             "--alias",
             "workstation",
             "--trust-db",
-            "/tmp/lsi-trust.db",
+            "/tmp/nightbridge-trust.db",
             "--inbox",
-            "/tmp/lsi-inbox",
+            "/tmp/nightbridge-inbox",
             "--localsend-port",
             "4444",
             "--localsend-receive-policy",
@@ -129,8 +129,8 @@ mod tests {
 
         assert_eq!(state.alias, "workstation");
         assert_eq!(state.fingerprint, fingerprint);
-        assert_eq!(state.trust_db_path, PathBuf::from("/tmp/lsi-trust.db"));
-        assert_eq!(state.inbox_dir, PathBuf::from("/tmp/lsi-inbox"));
+        assert_eq!(state.trust_db_path, PathBuf::from("/tmp/nightbridge-trust.db"));
+        assert_eq!(state.inbox_dir, PathBuf::from("/tmp/nightbridge-inbox"));
         assert_eq!(state.localsend_port, 4444);
         assert_eq!(state.localsend_receive_policy, LocalSendReceivePolicy::Trusted);
         assert!(state.trusted_localsend_fingerprints.contains("ios-fingerprint"));

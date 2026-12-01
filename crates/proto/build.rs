@@ -1,11 +1,11 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let protos = [
-        "proto/lsi/common/v1/common.proto",
-        "proto/lsi/daemon/v1/daemon.proto",
-        "proto/lsi/peers/v1/peers.proto",
-        "proto/lsi/transfers/v1/transfers.proto",
-        "proto/lsi/inbox/v1/inbox.proto",
-        "proto/lsi/events/v1/events.proto",
+        "proto/nightbridge/common/v1/common.proto",
+        "proto/nightbridge/daemon/v1/daemon.proto",
+        "proto/nightbridge/peers/v1/peers.proto",
+        "proto/nightbridge/transfers/v1/transfers.proto",
+        "proto/nightbridge/inbox/v1/inbox.proto",
+        "proto/nightbridge/events/v1/events.proto",
     ];
 
     for proto in protos {

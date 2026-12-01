@@ -4,11 +4,11 @@ use anyhow::Result;
 use metrics::{describe_counter, describe_gauge, describe_histogram};
 use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 
-pub(crate) const TRANSFERS_STARTED_TOTAL: &str = "lsi_transfers_started_total";
-pub(crate) const TRANSFERS_COMPLETED_TOTAL: &str = "lsi_transfers_completed_total";
-pub(crate) const TRANSFER_BYTES_TOTAL: &str = "lsi_transfer_bytes_total";
-pub(crate) const HOOK_DELIVERY_FAILURES_TOTAL: &str = "lsi_hook_delivery_failures_total";
-pub(crate) const PEERS_TRUSTED: &str = "lsi_peers_trusted";
+pub(crate) const TRANSFERS_STARTED_TOTAL: &str = "nightbridge_transfers_started_total";
+pub(crate) const TRANSFERS_COMPLETED_TOTAL: &str = "nightbridge_transfers_completed_total";
+pub(crate) const TRANSFER_BYTES_TOTAL: &str = "nightbridge_transfer_bytes_total";
+pub(crate) const HOOK_DELIVERY_FAILURES_TOTAL: &str = "nightbridge_hook_delivery_failures_total";
+pub(crate) const PEERS_TRUSTED: &str = "nightbridge_peers_trusted";
 
 #[cfg(test)]
 pub(crate) const METRIC_NAMES: &[&str] = &[
@@ -44,11 +44,11 @@ mod tests {
 
     #[test]
     fn metric_names_include_operational_counters() {
-        assert!(METRIC_NAMES.contains(&"lsi_transfers_started_total"));
-        assert!(METRIC_NAMES.contains(&"lsi_transfers_completed_total"));
-        assert!(METRIC_NAMES.contains(&"lsi_transfer_bytes_total"));
-        assert!(METRIC_NAMES.contains(&"lsi_hook_delivery_failures_total"));
-        assert!(METRIC_NAMES.contains(&"lsi_peers_trusted"));
+        assert!(METRIC_NAMES.contains(&"nightbridge_transfers_started_total"));
+        assert!(METRIC_NAMES.contains(&"nightbridge_transfers_completed_total"));
+        assert!(METRIC_NAMES.contains(&"nightbridge_transfer_bytes_total"));
+        assert!(METRIC_NAMES.contains(&"nightbridge_hook_delivery_failures_total"));
+        assert!(METRIC_NAMES.contains(&"nightbridge_peers_trusted"));
     }
 
     #[test]

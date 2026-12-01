@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package nightbridge.peers.v1;
+
+import "nightbridge/common/v1/common.proto";
+
+service PeersService {
+  rpc ListTrusted(ListTrustedPeersRequest) returns (ListTrustedPeersResponse);
+  rpc ListLan(ListLanPeersRequest) returns (ListLanPeersResponse);
+  rpc ListNativeLan(ListLanPeersRequest) returns (ListLanPeersResponse);
+  rpc TrustNativeLan(TrustNativeLanPeerRequest) returns (TrustedPeerResponse);
+  rpc ListPendingLocalSend(ListPendingLocalSendPeersRequest) returns (ListPendingLocalSendPeersResponse);
+  rpc ApproveLocalSend(ApproveLocalSendPeerRequest) returns (LocalSendPeerResponse);
+  rpc DenyLocalSend(DenyLocalSendPeerRequest) returns (LocalSendPeerResponse);
+}
+
+message ListTrustedPeersRequest {}
+
+message ListTrustedPeersResponse {
+  repeated TrustedPeer peers = 1;
+}
+
+message ListLanPeersRequest {
+  uint32 timeout_ms = 1;
+}
+
+message ListLanPeersResponse {
+  repeated LanPeer peers = 1;
+}
+
+message ListPendingLocalSendPeersRequest {}
+
+message ListPendingLocalSendPeersResponse {
+  repeated LocalSendPeer peers = 1;
+}
+
+message ApproveLocalSendPeerRequest {
+  string fingerprint = 1;
+  optional string label = 2;
+}
+
+message DenyLocalSendPeerRequest {
+  string fingerprint = 1;
+}
+
+message TrustNativeLanPeerRequest {
+  string peer = 1;
+  optional string label = 2;
+  PeerPolicy policy = 3;
+  uint32 timeout_ms = 4;
+}
+
+message TrustedPeerResponse {
+  TrustedPeer peer = 1;
+}
+
+message LocalSendPeerResponse {
+  LocalSendPeer peer = 1;
+}
+
+enum PeerPolicy {
+  PEER_POLICY_UNSPECIFIED = 0;
+  PEER_POLICY_AUTO_ACCEPT = 1;
+  PEER_POLICY_PROMPT = 2;
+  PEER_POLICY_BLOCK = 3;
+}
+
+enum PeerProtocol {
+  PEER_PROTOCOL_UNSPECIFIED = 0;
+  PEER_PROTOCOL_LOCALSEND_V2 = 1;
+  PEER_PROTOCOL_NATIVE_V1 = 2;
+}
+
+enum LocalSendPeerStatus {
+  LOCALSEND_PEER_STATUS_UNSPECIFIED = 0;
+  LOCALSEND_PEER_STATUS_PENDING = 1;
+  LOCALSEND_PEER_STATUS_TRUSTED = 2;
+  LOCALSEND_PEER_STATUS_BLOCKED = 3;
+}
+
+message TrustedPeer {
+  nightbridge.common.v1.Fingerprint fingerprint = 1;
+  bytes pubkey = 2;
+  string label = 3;
+  int64 trusted_at_unix_seconds = 4;
+  optional int64 last_seen_unix_seconds = 5;
+  PeerPolicy policy = 6;
+  optional string native_certificate_fingerprint = 7;
+}
+
+message LanPeer {
+  string alias = 1;
+  string address = 2;
+  uint32 port = 3;
+  PeerProtocol protocol = 4;
+  nightbridge.common.v1.Fingerprint fingerprint = 5;
+  optional string device_model = 6;
+  optional string device_type = 7;
+  bool download = 8;
+  repeated string extensions = 9;
+  bytes native_pubkey = 10;
+  optional string native_certificate_fingerprint = 11;
+}
+
+message LocalSendPeer {
+  string fingerprint = 1;
+  string alias = 2;
+  optional string label = 3;
+  LocalSendPeerStatus status = 4;
+  int64 first_seen_unix_seconds = 5;
+  int64 last_seen_unix_seconds = 6;
+  uint64 attempt_count = 7;
+  optional string source_ip = 8;
+}

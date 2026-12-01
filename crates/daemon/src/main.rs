@@ -917,7 +917,7 @@ mod tests {
             "--alias",
             "workstation",
             "--inbox",
-            "/tmp/lsi-inbox",
+            "/tmp/nightbridge-inbox",
             "--localsend-receive-policy",
             "trusted",
             "--trusted-localsend-fingerprint",
@@ -927,7 +927,7 @@ mod tests {
 
         assert_eq!(args.localsend_port, 4444);
         assert_eq!(args.alias, "workstation");
-        assert_eq!(args.inbox, Some(PathBuf::from("/tmp/lsi-inbox")));
+        assert_eq!(args.inbox, Some(PathBuf::from("/tmp/nightbridge-inbox")));
         assert_eq!(args.localsend_receive_policy, Some(LocalSendReceivePolicyArg::Trusted));
         assert_eq!(args.trusted_localsend_fingerprint, vec!["ios-fingerprint"]);
         assert!(args.disable_localsend_v2);
@@ -991,10 +991,10 @@ mod tests {
 
     #[test]
     fn args_parse_config_override() {
-        let args = Args::parse_from(["daemon", "--config", "/tmp/lsi-config.toml"]);
+        let args = Args::parse_from(["daemon", "--config", "/tmp/nightbridge-config.toml"]);
 
-        assert_eq!(args.config, Some(PathBuf::from("/tmp/lsi-config.toml")));
-        assert_eq!(config_path(&args), PathBuf::from("/tmp/lsi-config.toml"));
+        assert_eq!(args.config, Some(PathBuf::from("/tmp/nightbridge-config.toml")));
+        assert_eq!(config_path(&args), PathBuf::from("/tmp/nightbridge-config.toml"));
     }
 
     #[test]

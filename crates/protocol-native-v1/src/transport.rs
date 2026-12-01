@@ -8,7 +8,7 @@ use crate::framing::{read_control, write_control, ControlMessage};
 use crate::{NativeError, Result};
 
 /// ALPN identifier for LocalSend Improvements native LAN protocol v1.
-pub const NATIVE_ALPN: &[u8] = b"lsi-native-v1";
+pub const NATIVE_ALPN: &[u8] = b"nightbridge-native-v1";
 
 /// Environment variable that disables UDP Generic Segmentation Offload (GSO) for
 /// native QUIC connections. Set it on hosts whose NIC/driver mishandle GSO and

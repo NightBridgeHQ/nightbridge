@@ -3,9 +3,9 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUN_ID="${NBRG_WAN_NETNS_RUN_ID:-$$}"
-NS_RV="lsi-rv-${RUN_ID}"
-NS_A="lsi-a-${RUN_ID}"
-NS_B="lsi-b-${RUN_ID}"
+NS_RV="nbrg-rv-${RUN_ID}"
+NS_A="nbrg-a-${RUN_ID}"
+NS_B="nbrg-b-${RUN_ID}"
 RV_PORT="${NBRG_WAN_RENDEZVOUS_PORT:-53410}"
 A_NATIVE_PORT="${NBRG_WAN_A_NATIVE_PORT:-53401}"
 B_NATIVE_PORT="${NBRG_WAN_B_NATIVE_PORT:-53402}"
