@@ -19,8 +19,8 @@ pub trait IdentityVault {
 
 /// Filesystem-backed [`IdentityVault`].
 ///
-/// Stores the 32-byte secret key at the configured path. On Unix, saved files
-/// are set to `0600`; on other platforms the file inherits OS defaults.
+/// Stores the 32-byte secret key at the configured path through
+/// [`crate::secure_fs::write_private_file`] (owner-only).
 pub struct FsVault {
     path: PathBuf,
 }
@@ -57,14 +57,7 @@ impl IdentityVault for FsVault {
     }
 
     fn save(&self, keypair: &Keypair) -> Result<()> {
-        if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-
-        let tmp_path = self.path.with_extension("key.tmp");
-        std::fs::write(&tmp_path, keypair.secret_bytes())?;
-        set_owner_only_permissions(&tmp_path)?;
-        std::fs::rename(&tmp_path, &self.path)?;
+        crate::secure_fs::write_private_file(&self.path, &keypair.secret_bytes())?;
         Ok(())
     }
 
@@ -74,21 +67,6 @@ impl IdentityVault for FsVault {
         }
         Ok(())
     }
-}
-
-#[cfg(unix)]
-fn set_owner_only_permissions(path: &Path) -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-
-    let mut permissions = std::fs::metadata(path)?.permissions();
-    permissions.set_mode(0o600);
-    std::fs::set_permissions(path, permissions)?;
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn set_owner_only_permissions(_path: &Path) -> Result<()> {
-    Ok(())
 }
 
 #[cfg(test)]

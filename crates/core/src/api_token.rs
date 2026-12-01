@@ -46,8 +46,7 @@ pub trait ApiTokenVault {
 
 /// Filesystem-backed [`ApiTokenVault`].
 ///
-/// On Unix, saved token files are set to `0600`; on other platforms the file
-/// inherits OS defaults.
+/// Saved through [`crate::secure_fs::write_private_file`] (owner-only).
 pub struct FsApiTokenVault {
     path: PathBuf,
 }
@@ -85,14 +84,7 @@ impl ApiTokenVault for FsApiTokenVault {
     }
 
     fn save(&self, token: &ApiToken) -> Result<()> {
-        if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-
-        let tmp_path = self.path.with_extension("token.tmp");
-        write_token_file(&tmp_path, token.expose_secret())?;
-        set_owner_only_permissions(&tmp_path)?;
-        std::fs::rename(&tmp_path, &self.path)?;
+        crate::secure_fs::write_private_file(&self.path, token.expose_secret().as_bytes())?;
         Ok(())
     }
 }
@@ -116,42 +108,6 @@ fn base64url_no_pad(bytes: &[u8]) -> String {
         }
     }
     encoded
-}
-
-#[cfg(unix)]
-fn write_token_file(path: &Path, token: &str) -> Result<()> {
-    use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
-
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(path)?;
-    file.write_all(token.as_bytes())?;
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn write_token_file(path: &Path, token: &str) -> Result<()> {
-    std::fs::write(path, token)?;
-    Ok(())
-}
-
-#[cfg(unix)]
-fn set_owner_only_permissions(path: &Path) -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-
-    let mut permissions = std::fs::metadata(path)?.permissions();
-    permissions.set_mode(0o600);
-    std::fs::set_permissions(path, permissions)?;
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn set_owner_only_permissions(_path: &Path) -> Result<()> {
-    Ok(())
 }
 
 #[cfg(test)]

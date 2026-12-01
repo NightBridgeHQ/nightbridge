@@ -100,10 +100,13 @@ impl NativeTlsVault {
 
     /// Persist the native TLS identity, overwriting any previous pair.
     pub fn save(&self, identity: &NativeTlsIdentity) -> Result<()> {
-        std::fs::create_dir_all(&self.config_dir)
-            .map_err(|error| NativeError::Crypto(error.to_string()))?;
-        write_atomically(&self.cert_path(), &identity.cert_der, false)?;
-        write_atomically(&self.key_path(), &identity.key_der, true)?;
+        // Owner-only for both files; see lsi_core::secure_fs (M-5).
+        for (path, bytes) in
+            [(self.cert_path(), &identity.cert_der), (self.key_path(), &identity.key_der)]
+        {
+            lsi_core::secure_fs::write_private_file(&path, bytes)
+                .map_err(|error| NativeError::Crypto(error.to_string()))?;
+        }
         Ok(())
     }
 
@@ -128,32 +131,6 @@ impl NativeTlsVault {
 
 fn read_file(path: &Path) -> Result<Vec<u8>> {
     std::fs::read(path).map_err(|error| NativeError::Crypto(error.to_string()))
-}
-
-fn write_atomically(path: &Path, bytes: &[u8], owner_only: bool) -> Result<()> {
-    let tmp_path = path.with_extension("tmp");
-    std::fs::write(&tmp_path, bytes).map_err(|error| NativeError::Crypto(error.to_string()))?;
-    if owner_only {
-        set_owner_only_permissions(&tmp_path)?;
-    }
-    std::fs::rename(&tmp_path, path).map_err(|error| NativeError::Crypto(error.to_string()))?;
-    Ok(())
-}
-
-#[cfg(unix)]
-fn set_owner_only_permissions(path: &Path) -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    let mut permissions = std::fs::metadata(path)
-        .map_err(|error| NativeError::Crypto(error.to_string()))?
-        .permissions();
-    permissions.set_mode(0o600);
-    std::fs::set_permissions(path, permissions)
-        .map_err(|error| NativeError::Crypto(error.to_string()))
-}
-
-#[cfg(not(unix))]
-fn set_owner_only_permissions(_path: &Path) -> Result<()> {
-    Ok(())
 }
 
 /// Return the lowercase hex SHA-256 fingerprint of certificate DER bytes.

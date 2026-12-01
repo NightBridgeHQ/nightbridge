@@ -12,6 +12,7 @@ pub mod error;
 pub mod hooks;
 pub mod identity;
 pub mod paths;
+pub mod secure_fs;
 pub mod trust;
 
 pub use error::{CoreError, Result};
