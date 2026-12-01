@@ -22,6 +22,10 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
   32 live sessions, 256-byte file ids and 1 KiB file names; previews and
   metadata are not kept in memory, and a session is freed as soon as all of
   its files arrive instead of waiting for the TTL (M-6).
+- Secrets (API token, identity key, LocalSend and native TLS keys) are written
+  through one owner-only helper: the temp file is created `0600` instead of
+  being chmodded after the write, a stale temp file is never reused, and
+  directories created for them are `0700` (M-5).
 - The native identity proof now signs the whole `Hello` transcript (protocol
   version, nonce, extensions), and receivers reject other protocol versions,
   so extension or version tampering fails the handshake (M-1).

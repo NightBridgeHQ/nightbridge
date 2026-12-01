@@ -1,7 +1,7 @@
 //! TLS certificate identity storage for LocalSend v2 HTTPS mode.
 
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use crate::{LocalSendError, Result};
 use sha2::{Digest, Sha256};
@@ -72,10 +72,10 @@ impl TlsIdentityVault {
 
     /// Save the TLS identity, overwriting any previous certificate/key pair.
     pub fn save(&self, identity: &TlsIdentity) -> Result<()> {
-        std::fs::create_dir_all(&self.config_dir)?;
-
-        write_atomically(&self.cert_path(), &identity.cert_der, false)?;
-        write_atomically(&self.key_path(), &identity.key_der, true)?;
+        // Both files go through the owner-only writer: the certificate is public,
+        // but keeping the pair uniform is simpler than a second write path (M-5).
+        lsi_core::secure_fs::write_private_file(&self.cert_path(), &identity.cert_der)?;
+        lsi_core::secure_fs::write_private_file(&self.key_path(), &identity.key_der)?;
         Ok(())
     }
 
@@ -97,31 +97,6 @@ impl TlsIdentityVault {
     fn key_path(&self) -> PathBuf {
         self.config_dir.join(KEY_FILE)
     }
-}
-
-fn write_atomically(path: &Path, bytes: &[u8], owner_only: bool) -> Result<()> {
-    let tmp_path = path.with_extension("tmp");
-    std::fs::write(&tmp_path, bytes)?;
-    if owner_only {
-        set_owner_only_permissions(&tmp_path)?;
-    }
-    std::fs::rename(&tmp_path, path)?;
-    Ok(())
-}
-
-#[cfg(unix)]
-fn set_owner_only_permissions(path: &Path) -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-
-    let mut permissions = std::fs::metadata(path)?.permissions();
-    permissions.set_mode(0o600);
-    std::fs::set_permissions(path, permissions)?;
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn set_owner_only_permissions(_path: &Path) -> Result<()> {
-    Ok(())
 }
 
 #[cfg(test)]
