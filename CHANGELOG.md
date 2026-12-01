@@ -42,6 +42,11 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ### Fixed
 
+- Operator docs gave the wrong `api.token` path for the systemd service (it is
+  `/var/lib/night-bridge/config/night-bridge/api.token`) and a stale native
+  port; they now list the real defaults (`53400/udp` native, `53500` gRPC,
+  `53501` HTTP + dashboard). The systemd unit and RPM metadata point at the
+  real repository.
 - The desktop app can talk to a daemon: the HTTP API now answers CORS
   preflights, and tags responses, for the Tauri origins only
   (`tauri://localhost`, `http(s)://tauri.localhost`). Other origins still get

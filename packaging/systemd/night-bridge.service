@@ -1,6 +1,6 @@
 [Unit]
 Description=NightBridge daemon
-Documentation=https://github.com/<owner>/localsend-improvements
+Documentation=https://github.com/NightBridgeHQ/nightbridge/blob/main/docs/operators/daemon.md
 After=network-online.target
 Wants=network-online.target
 
