@@ -68,7 +68,7 @@ pub struct AppState {
 
 impl AppState {
     /// Update status fields from a daemon status response.
-    pub fn set_status(&mut self, status: lsi_proto::daemon::v1::DaemonStatus) {
+    pub fn set_status(&mut self, status: nightbridge_proto::daemon::v1::DaemonStatus) {
         self.alias = Some(status.alias);
         self.fingerprint = Some(status.fingerprint);
         self.version = Some(status.version);

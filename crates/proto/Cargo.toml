@@ -1,5 +1,5 @@
 [package]
-name = "lsi-proto"
+name = "nightbridge-proto"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -60,7 +60,7 @@ production release.
 Short ignored soak evidence passed:
 
 ```bash
-cargo test -p lsi-protocol-native-v1 --test soak_resume -- --ignored --nocapture
+cargo test -p nightbridge-protocol-native-v1 --test soak_resume -- --ignored --nocapture
 ```
 
 Result: `repeated_interruptions_resume_to_matching_file_hash` passed.

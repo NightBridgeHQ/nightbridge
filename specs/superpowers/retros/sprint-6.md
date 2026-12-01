@@ -5,7 +5,7 @@ Branch: `feature/sprint-6-gui-tauri`
 
 ## What Shipped
 
-- `lsi-gui` is now a real Tauri 2 desktop app instead of a stub crate.
+- `nightbridge-gui` is now a real Tauri 2 desktop app instead of a stub crate.
 - The desktop app bundles the existing Svelte WebUI from `crates/webui/dist`.
 - WebUI API calls support a configurable daemon API base for desktop remote
   mode.
@@ -27,7 +27,7 @@ Standalone mode is implemented in `crates/gui/src/daemon.rs`.
 
 Evidence:
 
-- `cargo test -p lsi-gui` passed with daemon manager tests covering stopped
+- `cargo test -p nightbridge-gui` passed with daemon manager tests covering stopped
   status, loopback API args, and private state root setup.
 - `cargo clippy --workspace --all-targets -- -D warnings` passed after the
   standalone code was added.
@@ -45,7 +45,7 @@ settings bridge.
 
 Evidence:
 
-- `cargo test -p lsi-gui` passed settings persistence and endpoint validation.
+- `cargo test -p nightbridge-gui` passed settings persistence and endpoint validation.
 - `npm run check --prefix crates/webui` passed.
 - `npm run build --prefix crates/webui` passed.
 - Remote mode rejects endpoints that are not valid `http://` or `https://`
@@ -97,8 +97,8 @@ Final verification recorded for Sprint 6:
   nightly-only import options under Rust 1.78.
 - `cargo clippy --workspace --all-targets -- -D warnings`: PASS.
 - `cargo test --workspace`: PASS.
-- `cargo check -p lsi-gui`: PASS.
-- `cargo test -p lsi-gui`: PASS, 7 tests.
+- `cargo check -p nightbridge-gui`: PASS.
+- `cargo test -p nightbridge-gui`: PASS, 7 tests.
 - `npm run check --prefix crates/webui`: PASS.
 - `npm run build --prefix crates/webui`: PASS.
 - `cargo test --test gui_smoke -- --nocapture`: PASS, default gated skip.

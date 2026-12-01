@@ -1,13 +1,13 @@
 # RPM package skeleton
 
-The daemon package is built with `cargo-generate-rpm` from the `lsi-daemon`
+The daemon package is built with `cargo-generate-rpm` from the `nightbridge-daemon`
 manifest.
 
 Expected output:
 
 ```bash
-cargo build --release -p lsi-daemon
-cargo generate-rpm -p lsi-daemon
+cargo build --release -p nightbridge-daemon
+cargo generate-rpm -p nightbridge-daemon
 ```
 
 The package installs:

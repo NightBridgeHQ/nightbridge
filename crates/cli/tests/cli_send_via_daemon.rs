@@ -5,7 +5,7 @@ use std::process::{Child, Stdio};
 use std::time::{Duration, Instant};
 
 use assert_cmd::Command;
-use lsi_protocol_localsend_v2::{
+use nightbridge_protocol_localsend_v2::{
     dto::{DeviceInfo, Protocol},
     server::{LocalSendReceivePolicy, LocalSendServer, LocalSendServerConfig},
 };
@@ -171,7 +171,7 @@ async fn spawn_localsend_receiver(
 ) -> (
     SocketAddr,
     tokio::sync::oneshot::Sender<()>,
-    tokio::task::JoinHandle<lsi_protocol_localsend_v2::Result<()>>,
+    tokio::task::JoinHandle<nightbridge_protocol_localsend_v2::Result<()>>,
 ) {
     let config = LocalSendServerConfig {
         bind_addr: "127.0.0.1:0".parse().unwrap(),
@@ -210,7 +210,7 @@ fn unused_port() -> u16 {
 fn daemon_bin_path() -> std::path::PathBuf {
     let path = assert_cmd::cargo::cargo_bin("night-bridge-daemon");
     let status = std::process::Command::new(env!("CARGO"))
-        .args(["build", "-p", "lsi-daemon"])
+        .args(["build", "-p", "nightbridge-daemon"])
         .status()
         .expect("build daemon binary");
     assert!(status.success(), "failed to build daemon binary for E2E test");

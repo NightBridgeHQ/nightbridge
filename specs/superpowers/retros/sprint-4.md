@@ -37,10 +37,10 @@ sdks/python/.venv/bin/python -m pytest sdks/python/tests
 Also passed during demo evidence refresh:
 
 ```bash
-cargo test -p lsi-daemon hooks
-cargo test -p lsi-daemon metrics
-cargo test -p lsi-daemon healthz
-cargo test -p lsi-daemon readyz
+cargo test -p nightbridge-daemon hooks
+cargo test -p nightbridge-daemon metrics
+cargo test -p nightbridge-daemon healthz
+cargo test -p nightbridge-daemon readyz
 bash -n packaging/release/checksums.sh packaging/build-packages.sh packaging/docker/smoke.sh
 ```
 

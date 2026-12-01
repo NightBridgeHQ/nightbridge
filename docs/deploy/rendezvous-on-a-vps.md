@@ -9,7 +9,7 @@ There is no default public rendezvous service. Run your own rendezvous server fo
 Build the rendezvous binary from the repository root:
 
 ```bash
-cargo build --release -p lsi-rendezvous
+cargo build --release -p nightbridge-rendezvous
 ```
 
 The binary is written to:

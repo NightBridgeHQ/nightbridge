@@ -1,11 +1,11 @@
 //! Authenticated gRPC client helpers for the local daemon API.
 
 use anyhow::{bail, Context, Result};
-use lsi_core::{
+use nightbridge_core::{
     api_token::{ApiTokenVault, FsApiTokenVault},
     paths,
 };
-use lsi_proto::{
+use nightbridge_proto::{
     common::v1::Empty,
     daemon::v1::{daemon_service_client::DaemonServiceClient, DaemonStatus},
     peers::v1::{
@@ -146,7 +146,7 @@ pub async fn trust_native_lan_peer(
         .trust_native_lan(Request::new(TrustNativeLanPeerRequest {
             peer,
             label,
-            policy: lsi_proto::peers::v1::PeerPolicy::AutoAccept as i32,
+            policy: nightbridge_proto::peers::v1::PeerPolicy::AutoAccept as i32,
             timeout_ms,
         }))
         .await

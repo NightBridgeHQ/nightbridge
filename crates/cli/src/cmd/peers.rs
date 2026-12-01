@@ -3,15 +3,15 @@
 use crate::daemon_client::{self, DaemonClientConfig};
 use anyhow::{bail, Context, Result};
 use clap::Subcommand;
-use lsi_core::identity::{Fingerprint, FsVault, IdentityVault, Keypair};
-use lsi_core::paths;
-use lsi_core::trust::TrustStore;
-use lsi_proto::peers::v1::{
+use nightbridge_core::identity::{Fingerprint, FsVault, IdentityVault, Keypair};
+use nightbridge_core::paths;
+use nightbridge_core::trust::TrustStore;
+use nightbridge_proto::peers::v1::{
     LanPeer, LocalSendPeer, LocalSendPeerStatus, PeerPolicy, PeerProtocol, TrustedPeer,
 };
-use lsi_protocol_localsend_v2::discovery::DiscoveryBrowser;
-use lsi_rendezvous::client::RendezvousClient;
-use lsi_rendezvous::protocol::{CandidateKind, LookupRequest};
+use nightbridge_protocol_localsend_v2::discovery::DiscoveryBrowser;
+use nightbridge_rendezvous::client::RendezvousClient;
+use nightbridge_rendezvous::protocol::{CandidateKind, LookupRequest};
 use std::time::Duration;
 
 #[derive(Subcommand)]

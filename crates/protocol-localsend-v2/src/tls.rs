@@ -74,8 +74,8 @@ impl TlsIdentityVault {
     pub fn save(&self, identity: &TlsIdentity) -> Result<()> {
         // Both files go through the owner-only writer: the certificate is public,
         // but keeping the pair uniform is simpler than a second write path (M-5).
-        lsi_core::secure_fs::write_private_file(&self.cert_path(), &identity.cert_der)?;
-        lsi_core::secure_fs::write_private_file(&self.key_path(), &identity.key_der)?;
+        nightbridge_core::secure_fs::write_private_file(&self.cert_path(), &identity.cert_der)?;
+        nightbridge_core::secure_fs::write_private_file(&self.key_path(), &identity.key_der)?;
         Ok(())
     }
 

@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use lsi_core::{api_token::ApiToken, config::AppConfig, identity::Keypair, paths};
-use lsi_protocol_localsend_v2::server::LocalSendReceivePolicy;
 use metrics_exporter_prometheus::PrometheusHandle;
+use nightbridge_core::{api_token::ApiToken, config::AppConfig, identity::Keypair, paths};
+use nightbridge_protocol_localsend_v2::server::LocalSendReceivePolicy;
 
 use crate::{events::EventBus, Args};
 
@@ -87,12 +87,12 @@ mod tests {
     use std::path::PathBuf;
 
     use clap::Parser;
-    use lsi_core::{
+    use nightbridge_core::{
         api_token::ApiToken,
         config::{AppConfig, LocalSendConfig},
         identity::{Fingerprint, Keypair},
     };
-    use lsi_protocol_localsend_v2::server::LocalSendReceivePolicy;
+    use nightbridge_protocol_localsend_v2::server::LocalSendReceivePolicy;
 
     use crate::{paths, state::DaemonState, Args};
 

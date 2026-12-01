@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{bail, Context, Result};
-use lsi_core::identity::Keypair;
+use nightbridge_core::identity::Keypair;
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
 use crate::candidates::{CandidateKind, NativeCandidate};
@@ -195,7 +195,7 @@ fn native_client_endpoint(expected_certificate_fingerprint: String) -> Result<qu
 mod tests {
     use std::path::PathBuf;
 
-    use lsi_core::identity::Keypair;
+    use nightbridge_core::identity::Keypair;
 
     use super::NativeTransferClient;
 

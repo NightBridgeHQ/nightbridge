@@ -1,6 +1,6 @@
 //! Pairing and trust helpers for the native protocol.
 
-use lsi_core::{
+use nightbridge_core::{
     identity::{compute_sas, Fingerprint},
     trust::{PeerPolicy, TrustStore},
 };
@@ -150,13 +150,13 @@ fn validate_nonce(nonce: &[u8], name: &str) -> Result<()> {
     Ok(())
 }
 
-fn core_error(err: lsi_core::CoreError) -> NativeError {
+fn core_error(err: nightbridge_core::CoreError) -> NativeError {
     NativeError::Protocol(err.to_string())
 }
 
 #[cfg(test)]
 mod tests {
-    use lsi_core::{
+    use nightbridge_core::{
         identity::Fingerprint,
         trust::{PeerPolicy, TrustStore},
     };

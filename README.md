@@ -92,7 +92,7 @@ Useful GUI checks:
 ```bash
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
-cargo check -p lsi-gui
+cargo check -p nightbridge-gui
 ```
 
 Local Tauri package build:

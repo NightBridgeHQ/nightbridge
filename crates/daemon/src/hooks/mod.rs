@@ -8,7 +8,7 @@ pub(crate) mod exec;
 pub(crate) mod webhook;
 
 use anyhow::Result;
-use lsi_core::{
+use nightbridge_core::{
     config::{AppConfig, HookConfig},
     hooks::{HookEvent, HookEventType},
 };
@@ -205,7 +205,7 @@ fn current_unix_seconds() -> i64 {
 mod tests {
     use std::time::Duration;
 
-    use lsi_core::hooks::HookEventType;
+    use nightbridge_core::hooks::HookEventType;
     use tokio::time::timeout;
 
     use super::*;

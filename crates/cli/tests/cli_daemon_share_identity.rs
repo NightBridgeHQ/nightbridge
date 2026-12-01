@@ -112,7 +112,7 @@ fn daemon_bin_path() -> std::path::PathBuf {
     }
 
     let status = std::process::Command::new(env!("CARGO"))
-        .args(["build", "-p", "lsi-daemon"])
+        .args(["build", "-p", "nightbridge-daemon"])
         .status()
         .expect("build daemon binary");
     assert!(status.success(), "failed to build daemon binary for E2E test");

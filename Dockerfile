@@ -7,7 +7,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends protobuf-compiler \
     && rm -rf /var/lib/apt/lists/*
 
-RUN cargo build --release -p lsi-daemon -p lsi-cli -p lsi-tui
+RUN cargo build --release -p nightbridge-daemon -p nightbridge-cli -p nightbridge-tui
 
 FROM debian:bookworm-slim AS runtime
 

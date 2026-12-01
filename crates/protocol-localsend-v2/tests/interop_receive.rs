@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use lsi_protocol_localsend_v2::client::LocalSendClient;
-use lsi_protocol_localsend_v2::dto::{DeviceInfo, Protocol};
-use lsi_protocol_localsend_v2::server::{
+use nightbridge_protocol_localsend_v2::client::LocalSendClient;
+use nightbridge_protocol_localsend_v2::dto::{DeviceInfo, Protocol};
+use nightbridge_protocol_localsend_v2::server::{
     LocalSendReceivePolicy, LocalSendServer, LocalSendServerConfig,
 };
 

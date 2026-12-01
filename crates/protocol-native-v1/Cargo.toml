@@ -1,5 +1,5 @@
 [package]
-name = "lsi-protocol-native-v1"
+name = "nightbridge-protocol-native-v1"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,7 +8,7 @@ rust-version.workspace = true
 description = "Native protocol implementation (stub; implemented in Sprint 2)"
 
 [dependencies]
-lsi-core = { path = "../core" }
+nightbridge-core = { path = "../core" }
 anyhow.workspace = true
 blake3.workspace = true
 bytes.workspace = true

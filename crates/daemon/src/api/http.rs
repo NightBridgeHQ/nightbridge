@@ -15,9 +15,9 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use lsi_core::trust::{PeerPolicy as CorePeerPolicy, TrustStore};
-use lsi_proto::events::v1::{daemon_event, DaemonEventType};
-use lsi_proto::transfers::v1::{send_request, SendRequest};
+use nightbridge_core::trust::{PeerPolicy as CorePeerPolicy, TrustStore};
+use nightbridge_proto::events::v1::{daemon_event, DaemonEventType};
+use nightbridge_proto::transfers::v1::{send_request, SendRequest};
 use serde::{Deserialize, Serialize};
 use subtle::ConstantTimeEq;
 use tokio::task::JoinHandle;
@@ -130,20 +130,20 @@ async fn webui_fallback(uri: Uri) -> Result<Response, StatusCode> {
 }
 
 fn webui_response(path: &str) -> Result<Response, StatusCode> {
-    let asset = lsi_webui::asset(path).ok_or(StatusCode::NOT_FOUND)?;
+    let asset = nightbridge_webui::asset(path).ok_or(StatusCode::NOT_FOUND)?;
     Ok(([(header::CONTENT_TYPE, asset.content_type)], Body::from(asset.data.into_owned()))
         .into_response())
 }
 
-fn local_send_peer_dto(peer: lsi_core::trust::LocalSendPeer) -> LocalSendPeerDto {
+fn local_send_peer_dto(peer: nightbridge_core::trust::LocalSendPeer) -> LocalSendPeerDto {
     LocalSendPeerDto {
         fingerprint: peer.fingerprint,
         alias: peer.alias,
         label: peer.label,
         status: match peer.status {
-            lsi_core::trust::LocalSendPeerStatus::Pending => "pending",
-            lsi_core::trust::LocalSendPeerStatus::Trusted => "trusted",
-            lsi_core::trust::LocalSendPeerStatus::Blocked => "blocked",
+            nightbridge_core::trust::LocalSendPeerStatus::Pending => "pending",
+            nightbridge_core::trust::LocalSendPeerStatus::Trusted => "trusted",
+            nightbridge_core::trust::LocalSendPeerStatus::Blocked => "blocked",
         },
         first_seen_unix_seconds: peer.first_seen,
         last_seen_unix_seconds: peer.last_seen,
@@ -208,7 +208,7 @@ async fn list_lan(
     Ok(Json(LanPeersDto { peers }))
 }
 
-fn localsend_lan_peer(peer: lsi_core::trust::LocalSendLanPeer) -> LanPeerDto {
+fn localsend_lan_peer(peer: nightbridge_core::trust::LocalSendLanPeer) -> LanPeerDto {
     LanPeerDto {
         alias: peer.alias,
         address: peer.source_ip,
@@ -332,7 +332,7 @@ async fn events(
     Ok(Sse::new(stream).keep_alive(KeepAlive::default()))
 }
 
-fn event_json(event: lsi_proto::events::v1::DaemonEvent) -> serde_json::Value {
+fn event_json(event: nightbridge_proto::events::v1::DaemonEvent) -> serde_json::Value {
     let event_type =
         DaemonEventType::try_from(event.r#type).unwrap_or(DaemonEventType::Unspecified);
     let mut value = serde_json::json!({
@@ -430,7 +430,7 @@ fn payload_json(payload: daemon_event::Payload) -> (&'static str, serde_json::Va
 }
 
 fn transfer_files_json(
-    files: Vec<lsi_proto::transfers::v1::TransferFile>,
+    files: Vec<nightbridge_proto::transfers::v1::TransferFile>,
 ) -> Vec<serde_json::Value> {
     files
         .into_iter()
@@ -447,7 +447,9 @@ fn transfer_files_json(
         .collect()
 }
 
-fn inbox_entries_json(entries: Vec<lsi_proto::inbox::v1::InboxEntry>) -> Vec<serde_json::Value> {
+fn inbox_entries_json(
+    entries: Vec<nightbridge_proto::inbox::v1::InboxEntry>,
+) -> Vec<serde_json::Value> {
     entries
         .into_iter()
         .map(|entry| {
@@ -757,12 +759,12 @@ mod tests {
 
     use clap::Parser;
     use futures_util::StreamExt;
-    use lsi_core::{
+    use metrics_exporter_prometheus::PrometheusBuilder;
+    use nightbridge_core::{
         api_token::ApiToken,
         config::{AppConfig, MetricsConfig},
         identity::{Fingerprint, Keypair},
     };
-    use metrics_exporter_prometheus::PrometheusBuilder;
     use reqwest::StatusCode;
 
     use super::*;

@@ -25,7 +25,7 @@ Each tarball contains the validated binaries available for that platform:
 Build a tarball from a validated checkout with:
 
 ```bash
-cargo build --release -p lsi-cli -p lsi-daemon -p lsi-tui
+cargo build --release -p nightbridge-cli -p nightbridge-daemon -p nightbridge-tui
 packaging/release/archive-binaries.sh 26.5.0 dist
 packaging/release/checksums.sh dist
 ```

@@ -2,7 +2,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::UNIX_EPOCH;
 
-use lsi_proto::inbox::v1::{
+use nightbridge_proto::inbox::v1::{
     inbox_service_server::InboxService, InboxEntry, ListInboxRequest, ListInboxResponse,
 };
 use tonic::{Request, Response, Status};

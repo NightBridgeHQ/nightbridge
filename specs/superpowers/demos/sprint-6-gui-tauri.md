@@ -5,7 +5,7 @@ Branch: `feature/sprint-6-gui-tauri`
 
 ## Scope
 
-Sprint 6 turns `lsi-gui` into a real Tauri desktop app that bundles the
+Sprint 6 turns `nightbridge-gui` into a real Tauri desktop app that bundles the
 existing Svelte WebUI, supports remote daemon configuration, supports a
 standalone local daemon mode, and surfaces WAN direct-path diagnostics from the
 daemon event stream.
@@ -13,10 +13,10 @@ daemon event stream.
 ## GUI-Focused Verification
 
 ```text
-cargo check -p lsi-gui
+cargo check -p nightbridge-gui
 PASS
 
-cargo test -p lsi-gui
+cargo test -p nightbridge-gui
 PASS: 7 passed
 
 npm run check --prefix crates/webui
@@ -85,7 +85,7 @@ Remote mode is implemented through the shared WebUI API base setting:
 
 Automated evidence:
 
-- `cargo test -p lsi-gui` covers settings persistence and endpoint validation
+- `cargo test -p nightbridge-gui` covers settings persistence and endpoint validation
 - `npm run check --prefix crates/webui` type-checks remote mode state and UI
 - `npm run build --prefix crates/webui` verifies production bundle generation
 
@@ -100,7 +100,7 @@ Standalone mode is implemented by the Rust-side embedded daemon manager:
 
 Automated evidence:
 
-- `cargo test -p lsi-gui` covers daemon args, private state root, and stopped
+- `cargo test -p nightbridge-gui` covers daemon args, private state root, and stopped
   manager status
 - `cargo clippy --workspace --all-targets -- -D warnings` covers the GUI crate
   with the workspace lint gate

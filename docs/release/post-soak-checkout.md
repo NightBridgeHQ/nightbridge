@@ -102,7 +102,7 @@ dist="/private/tmp/nightbridge-dist-${release_commit}-macos-arm64"
 rm -rf "${dist}"
 mkdir -p "${dist}" target/release-evidence
 
-cargo build --release -p lsi-cli -p lsi-daemon -p lsi-tui
+cargo build --release -p nightbridge-cli -p nightbridge-daemon -p nightbridge-tui
 packaging/release/archive-binaries.sh 26.5.0 "${dist}"
 packaging/release/sbom.sh "${dist}"
 packaging/release/checksums.sh "${dist}"

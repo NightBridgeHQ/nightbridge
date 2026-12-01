@@ -19,7 +19,7 @@ Sprint 5 added:
 Command:
 
 ```bash
-cargo run -p lsi-rendezvous -- --bind 127.0.0.1:53410 --max-ttl-seconds 300
+cargo run -p nightbridge-rendezvous -- --bind 127.0.0.1:53410 --max-ttl-seconds 300
 ```
 
 Result:
@@ -27,8 +27,8 @@ Result:
 ```text
 Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
 Running `target/debug/night-bridge-rendezvous --bind '127.0.0.1:53410' --max-ttl-seconds 300`
-2026-05-16T03:21:50.150711Z  INFO lsi_rendezvous::server: rendezvous server started addr=127.0.0.1:53410
-2026-05-16T03:21:50.150776Z  INFO lsi_rendezvous: rendezvous server ready addr=127.0.0.1:53410
+2026-05-16T03:21:50.150711Z  INFO nightbridge_rendezvous::server: rendezvous server started addr=127.0.0.1:53410
+2026-05-16T03:21:50.150776Z  INFO nightbridge_rendezvous: rendezvous server ready addr=127.0.0.1:53410
 ```
 
 The first sandboxed attempt failed with `Operation not permitted` while binding
@@ -39,21 +39,21 @@ the local socket, so the command above was rerun with local socket permission.
 Commands:
 
 ```bash
-cargo test -p lsi-rendezvous
-cargo test -p lsi-protocol-native-v1 candidates
-cargo test -p lsi-protocol-native-v1 hole_punch
-cargo test -p lsi-daemon wan
-cargo test -p lsi-cli wan
+cargo test -p nightbridge-rendezvous
+cargo test -p nightbridge-protocol-native-v1 candidates
+cargo test -p nightbridge-protocol-native-v1 hole_punch
+cargo test -p nightbridge-daemon wan
+cargo test -p nightbridge-cli wan
 ```
 
 Results:
 
 ```text
 night-bridge-rendezvous: 17 passed; 0 failed
-lsi-protocol-native-v1 candidates: 8 passed; 0 failed; 63 filtered out
-lsi-protocol-native-v1 hole_punch: 7 passed; 0 failed; 64 filtered out
-lsi-daemon wan: 9 passed; 0 failed; 57 filtered out
-lsi-cli wan: 4 passed; 0 failed; 14 filtered out
+nightbridge-protocol-native-v1 candidates: 8 passed; 0 failed; 63 filtered out
+nightbridge-protocol-native-v1 hole_punch: 7 passed; 0 failed; 64 filtered out
+nightbridge-daemon wan: 9 passed; 0 failed; 57 filtered out
+nightbridge-cli wan: 4 passed; 0 failed; 14 filtered out
 ```
 
 Covered evidence:
@@ -123,8 +123,8 @@ advertised candidates and opens a direct candidate connection.
 Code and test coverage reflect that boundary:
 
 - `night-bridge-rendezvous` tests exercise protocol metadata, candidate exchange, and notification queues
-- `lsi-daemon` WAN tests exercise lookup and API routing, not byte relay
-- `lsi-protocol-native-v1` transfer tests write files through direct native listeners
+- `nightbridge-daemon` WAN tests exercise lookup and API routing, not byte relay
+- `nightbridge-protocol-native-v1` transfer tests write files through direct native listeners
 - there is no relay server, relay stream, or upload/download byte path in the rendezvous crate
 
 The privacy docs capture the same guarantee: the rendezvous can observe peer

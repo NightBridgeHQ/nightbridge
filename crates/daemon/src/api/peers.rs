@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use lsi_core::trust::{
+use nightbridge_core::trust::{
     LocalSendLanPeer as CoreLocalSendLanPeer, LocalSendPeer as CoreLocalSendPeer,
     LocalSendPeerStatus as CoreLocalSendPeerStatus, Peer, PeerPolicy as CorePeerPolicy, TrustStore,
 };
-use lsi_proto::{
+use nightbridge_proto::{
     common::v1::Fingerprint,
     peers::v1::{
         peers_service_server::PeersService, ApproveLocalSendPeerRequest, DenyLocalSendPeerRequest,

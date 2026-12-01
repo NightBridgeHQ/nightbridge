@@ -2417,10 +2417,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
 
 [[package]]
-name = "localsend-improvements"
-version = "26.5.0"
-
-[[package]]
 name = "lock_api"
 version = "0.4.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2449,206 +2445,6 @@ name = "lru-slab"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "112b39cec0b298b6c1999fee3e31427f74f676e4cb9879ed1a121b43661a4154"
-
-[[package]]
-name = "lsi-cli"
-version = "26.5.0"
-dependencies = [
- "anyhow",
- "assert_cmd",
- "clap",
- "lsi-core",
- "lsi-proto",
- "lsi-protocol-localsend-v2",
- "lsi-protocol-native-v1",
- "lsi-rendezvous",
- "predicates",
- "quinn",
- "rustls",
- "tempfile",
- "tokio",
- "tonic",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "lsi-core"
-version = "26.5.0"
-dependencies = [
- "directories",
- "ed25519-dalek",
- "hkdf",
- "proptest",
- "rand 0.8.6",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 1.0.69",
- "toml 0.8.12",
- "tracing",
-]
-
-[[package]]
-name = "lsi-daemon"
-version = "26.5.0"
-dependencies = [
- "anyhow",
- "async-stream",
- "axum",
- "clap",
- "futures-util",
- "hmac",
- "lsi-core",
- "lsi-proto",
- "lsi-protocol-localsend-v2",
- "lsi-protocol-native-v1",
- "lsi-rendezvous",
- "lsi-webui",
- "metrics",
- "metrics-exporter-prometheus",
- "quinn",
- "reqwest",
- "rustls",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "subtle",
- "tempfile",
- "tokio",
- "tokio-stream",
- "tonic",
- "tracing",
- "tracing-subscriber",
- "uuid",
-]
-
-[[package]]
-name = "lsi-gui"
-version = "26.5.0"
-dependencies = [
- "directories",
- "native-tls",
- "security-framework",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tempfile",
- "thiserror 1.0.69",
- "url",
-]
-
-[[package]]
-name = "lsi-proto"
-version = "26.5.0"
-dependencies = [
- "prost",
- "prost-types",
- "tonic",
- "tonic-build",
-]
-
-[[package]]
-name = "lsi-protocol-localsend-v2"
-version = "26.5.0"
-dependencies = [
- "anyhow",
- "axum",
- "blake3",
- "futures-util",
- "http",
- "hyper",
- "hyper-util",
- "indexmap 2.2.6",
- "lsi-core",
- "mime_guess",
- "rand 0.8.6",
- "rcgen",
- "reqwest",
- "rustls",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "socket2 0.5.7",
- "subtle",
- "tempfile",
- "thiserror 1.0.69",
- "time",
- "tokio",
- "tokio-rustls",
- "tokio-util",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "lsi-protocol-native-v1"
-version = "26.5.0"
-dependencies = [
- "anyhow",
- "blake3",
- "bytes",
- "ed25519-dalek",
- "lsi-core",
- "mdns-sd",
- "proptest",
- "prost",
- "prost-types",
- "quinn",
- "rand 0.8.6",
- "rcgen",
- "rusqlite",
- "rustls",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "lsi-rendezvous"
-version = "26.5.0"
-dependencies = [
- "anyhow",
- "clap",
- "quinn",
- "rcgen",
- "rustls",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "lsi-tui"
-version = "26.5.0"
-dependencies = [
- "anyhow",
- "crossterm",
- "lsi-core",
- "lsi-proto",
- "ratatui",
- "tokio",
- "tonic",
-]
-
-[[package]]
-name = "lsi-webui"
-version = "26.5.0"
-dependencies = [
- "rust-embed",
-]
 
 [[package]]
 name = "mac"
@@ -2897,6 +2693,210 @@ name = "new_debug_unreachable"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
+
+[[package]]
+name = "nightbridge"
+version = "26.5.0"
+
+[[package]]
+name = "nightbridge-cli"
+version = "26.5.0"
+dependencies = [
+ "anyhow",
+ "assert_cmd",
+ "clap",
+ "nightbridge-core",
+ "nightbridge-proto",
+ "nightbridge-protocol-localsend-v2",
+ "nightbridge-protocol-native-v1",
+ "nightbridge-rendezvous",
+ "predicates",
+ "quinn",
+ "rustls",
+ "tempfile",
+ "tokio",
+ "tonic",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "nightbridge-core"
+version = "26.5.0"
+dependencies = [
+ "directories",
+ "ed25519-dalek",
+ "hkdf",
+ "proptest",
+ "rand 0.8.6",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 1.0.69",
+ "toml 0.8.12",
+ "tracing",
+]
+
+[[package]]
+name = "nightbridge-daemon"
+version = "26.5.0"
+dependencies = [
+ "anyhow",
+ "async-stream",
+ "axum",
+ "clap",
+ "futures-util",
+ "hmac",
+ "metrics",
+ "metrics-exporter-prometheus",
+ "nightbridge-core",
+ "nightbridge-proto",
+ "nightbridge-protocol-localsend-v2",
+ "nightbridge-protocol-native-v1",
+ "nightbridge-rendezvous",
+ "nightbridge-webui",
+ "quinn",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "subtle",
+ "tempfile",
+ "tokio",
+ "tokio-stream",
+ "tonic",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "nightbridge-gui"
+version = "26.5.0"
+dependencies = [
+ "directories",
+ "native-tls",
+ "security-framework",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tempfile",
+ "thiserror 1.0.69",
+ "url",
+]
+
+[[package]]
+name = "nightbridge-proto"
+version = "26.5.0"
+dependencies = [
+ "prost",
+ "prost-types",
+ "tonic",
+ "tonic-build",
+]
+
+[[package]]
+name = "nightbridge-protocol-localsend-v2"
+version = "26.5.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "blake3",
+ "futures-util",
+ "http",
+ "hyper",
+ "hyper-util",
+ "indexmap 2.2.6",
+ "mime_guess",
+ "nightbridge-core",
+ "rand 0.8.6",
+ "rcgen",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "socket2 0.5.7",
+ "subtle",
+ "tempfile",
+ "thiserror 1.0.69",
+ "time",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "tracing",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "nightbridge-protocol-native-v1"
+version = "26.5.0"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "bytes",
+ "ed25519-dalek",
+ "mdns-sd",
+ "nightbridge-core",
+ "proptest",
+ "prost",
+ "prost-types",
+ "quinn",
+ "rand 0.8.6",
+ "rcgen",
+ "rusqlite",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "nightbridge-rendezvous"
+version = "26.5.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "quinn",
+ "rcgen",
+ "rustls",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "nightbridge-tui"
+version = "26.5.0"
+dependencies = [
+ "anyhow",
+ "crossterm",
+ "nightbridge-core",
+ "nightbridge-proto",
+ "ratatui",
+ "tokio",
+ "tonic",
+]
+
+[[package]]
+name = "nightbridge-webui"
+version = "26.5.0"
+dependencies = [
+ "rust-embed",
+]
 
 [[package]]
 name = "nodrop"

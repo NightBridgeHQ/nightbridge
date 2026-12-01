@@ -1,5 +1,5 @@
 [package]
-name = "lsi-protocol-localsend-v2"
+name = "nightbridge-protocol-localsend-v2"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ description = "LocalSend v2 protocol listener (stub; implemented in Sprint 1)"
 
 [dependencies]
 subtle.workspace = true
-lsi-core = { path = "../core" }
+nightbridge-core = { path = "../core" }
 anyhow.workspace = true
 axum.workspace = true
 blake3.workspace = true

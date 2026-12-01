@@ -70,12 +70,12 @@ if [[ "${check_only}" -eq 1 ]]; then
 fi
 
 check_tools "${target}"
-cargo build --release -p lsi-daemon
+cargo build --release -p nightbridge-daemon
 
 if [[ "${target}" != "rpm" ]]; then
-  cargo deb -p lsi-daemon
+  cargo deb -p nightbridge-daemon
 fi
 
 if [[ "${target}" != "deb" ]]; then
-  cargo generate-rpm -p lsi-daemon
+  cargo generate-rpm -p nightbridge-daemon
 fi

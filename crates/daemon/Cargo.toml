@@ -1,5 +1,5 @@
 [package]
-name = "lsi-daemon"
+name = "nightbridge-daemon"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -17,12 +17,12 @@ async-stream.workspace = true
 axum.workspace = true
 clap.workspace = true
 hmac.workspace = true
-lsi-core = { path = "../core" }
-lsi-proto = { path = "../proto" }
-lsi-rendezvous = { path = "../rendezvous" }
-lsi-protocol-localsend-v2 = { path = "../protocol-localsend-v2" }
-lsi-protocol-native-v1 = { path = "../protocol-native-v1" }
-lsi-webui = { path = "../webui" }
+nightbridge-core = { path = "../core" }
+nightbridge-proto = { path = "../proto" }
+nightbridge-rendezvous = { path = "../rendezvous" }
+nightbridge-protocol-localsend-v2 = { path = "../protocol-localsend-v2" }
+nightbridge-protocol-native-v1 = { path = "../protocol-native-v1" }
+nightbridge-webui = { path = "../webui" }
 metrics.workspace = true
 metrics-exporter-prometheus.workspace = true
 quinn.workspace = true

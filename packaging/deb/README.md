@@ -1,12 +1,12 @@
 # Debian package skeleton
 
-The daemon package is built with `cargo-deb` from the `lsi-daemon` manifest.
+The daemon package is built with `cargo-deb` from the `nightbridge-daemon` manifest.
 
 Expected output:
 
 ```bash
-cargo build --release -p lsi-daemon
-cargo deb -p lsi-daemon
+cargo build --release -p nightbridge-daemon
+cargo deb -p nightbridge-daemon
 ```
 
 The package installs:

@@ -7,7 +7,7 @@ echo "building WebUI"
 npm run build --prefix crates/webui
 
 echo "checking GUI crate"
-cargo check -p lsi-gui
+cargo check -p nightbridge-gui
 
 if ! command -v tauri-driver >/dev/null 2>&1; then
   echo "missing: tauri-driver"

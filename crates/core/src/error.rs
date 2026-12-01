@@ -2,7 +2,7 @@
 
 use thiserror::Error;
 
-/// Errors produced anywhere in `lsi-core`.
+/// Errors produced anywhere in `nightbridge-core`.
 #[derive(Debug, Error)]
 pub enum CoreError {
     /// I/O failure (filesystem, etc.).
@@ -30,5 +30,5 @@ pub enum CoreError {
     Crypto(String),
 }
 
-/// Convenience `Result` alias for `lsi-core`.
+/// Convenience `Result` alias for `nightbridge-core`.
 pub type Result<T> = std::result::Result<T, CoreError>;

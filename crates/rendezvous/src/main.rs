@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::Parser;
-use lsi_rendezvous::server::{RendezvousServer, RendezvousServerConfig};
+use nightbridge_rendezvous::server::{RendezvousServer, RendezvousServerConfig};
 use tracing::info;
 use tracing_subscriber::{fmt, EnvFilter};
 

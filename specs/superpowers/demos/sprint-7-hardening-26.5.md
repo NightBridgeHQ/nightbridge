@@ -59,7 +59,7 @@ Known remaining trust boundary:
 Short ignored soak test:
 
 ```bash
-cargo test -p lsi-protocol-native-v1 --test soak_resume -- --ignored --nocapture
+cargo test -p nightbridge-protocol-native-v1 --test soak_resume -- --ignored --nocapture
 ```
 
 Result:

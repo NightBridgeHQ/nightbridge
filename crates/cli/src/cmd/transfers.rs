@@ -3,7 +3,7 @@
 use crate::daemon_client::{self, DaemonClientConfig};
 use anyhow::{bail, Context, Result};
 use clap::Subcommand;
-use lsi_proto::transfers::v1::{ActiveTransfer, TransferDirection, TransferState};
+use nightbridge_proto::transfers::v1::{ActiveTransfer, TransferDirection, TransferState};
 
 #[derive(Subcommand)]
 pub enum Cmd {

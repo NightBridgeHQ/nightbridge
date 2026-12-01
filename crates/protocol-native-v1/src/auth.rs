@@ -8,7 +8,7 @@
 //! cannot be relayed onto a different connection.
 
 use ed25519_dalek::{Signature, VerifyingKey};
-use lsi_core::identity::Keypair;
+use nightbridge_core::identity::Keypair;
 
 use crate::dto::{Hello, PROTOCOL_VERSION};
 use crate::{NativeError, Result};
@@ -120,7 +120,7 @@ pub fn connection_channel_binding(
 
 #[cfg(test)]
 mod tests {
-    use lsi_core::identity::Keypair;
+    use nightbridge_core::identity::Keypair;
 
     use super::{authenticate_hello, build_authenticated_hello, random_session_nonce};
     use crate::dto::{default_extensions, Hello, EXT_ZSTD_V1};

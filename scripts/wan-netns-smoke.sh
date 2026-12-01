@@ -49,7 +49,7 @@ if ! command -v iptables >/dev/null 2>&1 && ! command -v nft >/dev/null 2>&1; th
   echo "warning: neither iptables nor nft was found; running without NAT rule setup" >&2
 fi
 
-cargo build -p lsi-rendezvous -p lsi-daemon -p lsi-cli
+cargo build -p nightbridge-rendezvous -p nightbridge-daemon -p nightbridge-cli
 
 RENDEZVOUS_BIN="$ROOT_DIR/target/debug/night-bridge-rendezvous"
 DAEMON_BIN="$ROOT_DIR/target/debug/night-bridge-daemon"
