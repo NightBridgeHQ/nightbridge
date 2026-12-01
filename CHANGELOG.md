@@ -45,6 +45,10 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ### Changed
 
+- Releases sign `SHA256SUMS` with Sigstore keyless (`SHA256SUMS.cosign.bundle`),
+  bound to `release.yml` on a tag. `install.sh` verifies the signature when
+  `cosign` is installed; `--require-signature` /
+  `NIGHTBRIDGE_REQUIRE_SIGNATURE=1` makes it mandatory.
 - Issue templates for bugs and feature requests; security reports go through
   GitHub private vulnerability reporting (SECURITY.md updated).
 - **Breaking for Native Mesh:** the identity proof format is now v2. Upgrade

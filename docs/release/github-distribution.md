@@ -71,6 +71,10 @@ The installer is intentionally small:
 
 - it detects OS and architecture
 - it downloads one release tarball and `SHA256SUMS`
+- when `cosign` is installed, it verifies that `SHA256SUMS` was signed by this
+  repository's release workflow on a tag (Sigstore keyless); pass
+  `--require-signature` or set `NIGHTBRIDGE_REQUIRE_SIGNATURE=1` to refuse to
+  install without a valid signature
 - it verifies the tarball checksum before extraction
 - it installs only known NightBridge binary names
 - it does not configure systemd, shell profiles, or auto-updates
@@ -83,4 +87,17 @@ curl -fLO https://github.com/NightBridgeHQ/nightbridge/releases/download/26.5.0-
 curl -fLO https://github.com/NightBridgeHQ/nightbridge/releases/download/26.5.0-alpha/SHA256SUMS
 grep '  nightbridge-26.5.0-alpha-linux-amd64.tar.gz$' SHA256SUMS | shasum -a 256 -c -
 tar -xzf nightbridge-26.5.0-alpha-linux-amd64.tar.gz
+```
+
+Releases after 26.5.0-alpha.1 also publish `SHA256SUMS.cosign.bundle`, a
+Sigstore keyless signature made by the release workflow. Verify it before
+trusting the checksums:
+
+```bash
+curl -fLO https://github.com/NightBridgeHQ/nightbridge/releases/download/<tag>/SHA256SUMS.cosign.bundle
+cosign verify-blob \
+  --bundle SHA256SUMS.cosign.bundle \
+  --certificate-identity-regexp '^https://github\.com/NightBridgeHQ/nightbridge/\.github/workflows/release\.yml@refs/tags/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  SHA256SUMS
 ```

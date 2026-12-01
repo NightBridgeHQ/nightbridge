@@ -7,6 +7,7 @@ version="${NIGHTBRIDGE_VERSION:-latest}"
 install_dir="${NIGHTBRIDGE_INSTALL_DIR:-/usr/local/bin}"
 github_base="${GITHUB_API_URL:-https://api.github.com}"
 modify_path=1
+require_signature="${NIGHTBRIDGE_REQUIRE_SIGNATURE:-0}"
 
 usage() {
   cat <<'EOF'
@@ -19,12 +20,17 @@ Options:
   --version VERSION      Release version or tag. Defaults to latest.
   --install-dir DIR      Install directory. Defaults to /usr/local/bin.
   --no-modify-path       Do not add the install directory to your shell PATH.
+  --require-signature    Fail unless SHA256SUMS has a valid cosign signature
+                         (needs cosign on PATH).
   -h, --help             Show this help.
 
 Environment:
   NIGHTBRIDGE_REPO
   NIGHTBRIDGE_VERSION
   NIGHTBRIDGE_INSTALL_DIR
+  NIGHTBRIDGE_REQUIRE_SIGNATURE=1   same as --require-signature
+
+When cosign is installed, the SHA256SUMS signature is always verified.
 EOF
 }
 
@@ -55,6 +61,10 @@ while [ $# -gt 0 ]; do
       ;;
     --no-modify-path)
       modify_path=0
+      shift
+      ;;
+    --require-signature)
+      require_signature=1
       shift
       ;;
     -h|--help)
@@ -110,6 +120,40 @@ resolve_latest_version() {
     exit 1
   fi
   printf '%s\n' "$tag"
+}
+
+# Verify that SHA256SUMS was signed by this repo's release workflow on a tag
+# (Sigstore keyless signature). Without cosign, or for releases published
+# before signing existed, warn and fall back to checksum-only verification
+# unless a signature is required.
+verify_checksums_signature() {
+  bundle="${tmp}/SHA256SUMS.cosign.bundle"
+  if ! command -v cosign >/dev/null 2>&1; then
+    if [ "$require_signature" = "1" ]; then
+      err "cosign is required to verify the release signature (install cosign or drop --require-signature)"
+      exit 1
+    fi
+    printf 'note: cosign not found; skipping the SHA256SUMS signature check (checksums are still verified)\n' >&2
+    return 0
+  fi
+  if ! curl -fsSL "${base}/SHA256SUMS.cosign.bundle" -o "$bundle" 2>/dev/null; then
+    if [ "$require_signature" = "1" ]; then
+      err "release ${version} publishes no SHA256SUMS signature"
+      exit 1
+    fi
+    printf 'note: release %s has no SHA256SUMS signature; checksums are still verified\n' "$version" >&2
+    return 0
+  fi
+  repo_re="$(printf '%s' "$repo" | sed 's/\./\\./g')"
+  if ! cosign verify-blob \
+    --bundle "$bundle" \
+    --certificate-identity-regexp "^https://github\\.com/${repo_re}/\\.github/workflows/release\\.yml@refs/tags/" \
+    --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+    "$checksums" >/dev/null 2>&1; then
+    err "SHA256SUMS signature verification failed; refusing to install"
+    exit 1
+  fi
+  printf 'SHA256SUMS signature verified (signed by %s release workflow)\n' "$repo"
 }
 
 install_file() {
@@ -193,6 +237,7 @@ main() {
   printf 'Downloading NightBridge %s for %s from %s\n' "$version" "$platform" "$repo"
   download "${base}/${asset}" "$tarball"
   download "${base}/SHA256SUMS" "$checksums"
+  verify_checksums_signature
 
   checksum_line="$(grep -E "  ${asset}$" "$checksums" || true)"
   if [ -z "$checksum_line" ]; then
