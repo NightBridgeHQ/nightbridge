@@ -30,8 +30,19 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
   version, nonce, extensions), and receivers reject other protocol versions,
   so extension or version tampering fails the handshake (M-1).
 
+- The desktop app now ships a Content-Security-Policy: bundle-only scripts,
+  styles and fonts, no plugins, frames or form posts; `connect-src` stays open
+  to http/https so remote mode can reach any daemon address (M-4).
+
+### Fixed
+
+- The WebUI (served by the daemon and bundled in the desktop app) rendered a
+  blank page: it was still mounted with the Svelte 4 `new App()` API.
+
 ### Changed
 
+- Issue templates for bugs and feature requests; security reports go through
+  GitHub private vulnerability reporting (SECURITY.md updated).
 - **Breaking for Native Mesh:** the identity proof format is now v2. Upgrade
   both ends together; an `alpha.1` sender is rejected by a newer receiver.
 

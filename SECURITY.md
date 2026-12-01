@@ -2,18 +2,20 @@
 
 ## Supported Versions
 
-Until the first public release, only the pre-CalVer `main` branch is supported
-for security fixes. Tagged releases will be added to this table after the first
-public CalVer release.
+NightBridge is in alpha. Security fixes land on `develop` and ship in the next
+alpha release; older alpha releases are not patched.
 
 | Version | Supported |
 | --- | --- |
-| pre-CalVer `main` | Yes |
-| older branches | No |
+| latest 26.5 alpha | Yes |
+| older alphas | No |
 
 ## Reporting
 
-Report security issues by email:
+Report security issues privately through GitHub:
+[Security → Report a vulnerability](https://github.com/NightBridgeHQ/nightbridge/security/advisories/new).
+
+If you cannot use GitHub, email:
 
 ```text
 diego.resendez@zero-oneit.com

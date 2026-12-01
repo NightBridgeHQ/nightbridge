@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in NightBridge does not work as documented.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing the alpha. **Security problems do not go here**: report them privately (see SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `night-bridge --version` (or the release tag / image tag).
+      placeholder: 26.5.0-alpha.1
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install method
+      options:
+        - Release binary / install.sh
+        - Docker (ghcr.io)
+        - .deb package
+        - Built from source
+        - Desktop app (Tauri)
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and architecture
+      placeholder: Debian 12 arm64 (Raspberry Pi 5)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Daemon
+        - CLI
+        - TUI
+        - WebUI / desktop app
+        - LocalSend compatibility
+        - Native Mesh (NightBridge to NightBridge)
+        - WAN rendezvous
+        - Packaging / install
+        - Docs
+    validations:
+      required: true
+  - type: input
+    id: peer
+    attributes:
+      label: Other side of the transfer (if any)
+      description: App and version on the other device, e.g. official LocalSend 1.17 on Android 15, or another NightBridge version.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. night-bridge-daemon --inbox ~/inbox
+        2. Send a file from LocalSend on the phone
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Daemon logs around the failure (`journalctl -u night-bridge`, `docker logs`, or stderr). Remove tokens and private paths first.
+      render: shell
