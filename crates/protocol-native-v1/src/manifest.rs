@@ -27,6 +27,14 @@ impl TransferDirection {
             Self::Receive => "receive",
         }
     }
+
+    fn from_str(value: &str) -> Result<Self> {
+        match value {
+            "send" => Ok(Self::Send),
+            "receive" => Ok(Self::Receive),
+            other => Err(manifest_error(format!("unknown transfer direction {other:?}"))),
+        }
+    }
 }
 
 /// Persisted transfer state.
@@ -91,6 +99,17 @@ pub struct ManifestFile {
     pub size: u64,
     /// Optional full-file BLAKE3 hex digest.
     pub blake3: Option<String>,
+}
+
+/// Persisted transfer header: who it belongs to and where it stands.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TransferRecord {
+    /// Fingerprint of the peer that created the transfer.
+    pub peer_fingerprint: String,
+    /// Transfer direction.
+    pub direction: TransferDirection,
+    /// Current state.
+    pub state: TransferState,
 }
 
 /// SQLite-backed transfer manifest store.
@@ -241,6 +260,62 @@ impl ManifestStore {
         .map_err(sqlite_error)?
         .map(|state| TransferState::from_str(&state))
         .transpose()
+    }
+
+    /// Fetch the transfer header (owner, direction, state).
+    pub fn transfer(&self, transfer_id: &str) -> Result<Option<TransferRecord>> {
+        let conn = self.conn.lock().expect("manifest store mutex poisoned");
+        let row = conn
+            .query_row(
+                "SELECT peer_fingerprint, direction, state FROM transfers WHERE transfer_id = ?",
+                params![transfer_id],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, String>(2)?,
+                    ))
+                },
+            )
+            .optional()
+            .map_err(sqlite_error)?;
+        row.map(|(peer_fingerprint, direction, state)| {
+            Ok(TransferRecord {
+                peer_fingerprint,
+                direction: TransferDirection::from_str(&direction)?,
+                state: TransferState::from_str(&state)?,
+            })
+        })
+        .transpose()
+    }
+
+    /// Check that `[offset, offset + length)` lies inside a known file of the
+    /// transfer, and return the parts of it that are already verified (H-2).
+    /// Call before writing so an out-of-bounds chunk never touches disk.
+    pub fn verified_overlaps(
+        &self,
+        transfer_id: &str,
+        file_id: &str,
+        offset: u64,
+        length: u64,
+    ) -> Result<Vec<ResumeRange>> {
+        if length == 0 {
+            return Err(manifest_error("chunk length must be greater than zero"));
+        }
+        let conn = self.conn.lock().expect("manifest store mutex poisoned");
+        let file_size = file_size_locked(&conn, transfer_id, file_id)?;
+        let end = offset.checked_add(length).ok_or_else(|| manifest_error("chunk overflow"))?;
+        if end > file_size {
+            return Err(manifest_error("chunk extends past file size"));
+        }
+        Ok(verified_ranges_locked(&conn, transfer_id, file_id)?
+            .into_iter()
+            .filter_map(|range| {
+                let start = range.offset.max(offset);
+                let stop = (range.offset + range.length).min(end);
+                (start < stop).then(|| ResumeRange { offset: start, length: stop - start })
+            })
+            .collect())
     }
 
     /// Return files recorded for a transfer in file id order.
@@ -428,6 +503,29 @@ mod tests {
             size,
             blake3: None,
         }
+    }
+
+    #[test]
+    fn verified_overlaps_bounds_and_reports_overlap() {
+        let store = ManifestStore::open_in_memory().unwrap();
+        store
+            .create_transfer("tx", "peer", TransferDirection::Receive, &[offer("file-1", 10)])
+            .unwrap();
+        store.record_verified_chunk("tx", "file-1", 0, 4, "abc").unwrap();
+
+        assert!(store.verified_overlaps("tx", "file-1", 8, 4).is_err(), "past end of file");
+        assert!(store.verified_overlaps("tx", "file-1", u64::MAX, 1).is_err(), "overflow");
+        assert!(store.verified_overlaps("tx", "nope", 0, 1).is_err(), "unknown file");
+        assert_eq!(store.verified_overlaps("tx", "file-1", 4, 4).unwrap(), vec![]);
+        assert_eq!(
+            store.verified_overlaps("tx", "file-1", 2, 4).unwrap(),
+            vec![ResumeRange { offset: 2, length: 2 }]
+        );
+        let record = store.transfer("tx").unwrap().unwrap();
+        assert_eq!(record.peer_fingerprint, "peer");
+        assert_eq!(record.direction, TransferDirection::Receive);
+        assert_eq!(record.state, TransferState::Pending);
+        assert_eq!(store.transfer("missing").unwrap(), None);
     }
 
     #[test]

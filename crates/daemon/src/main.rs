@@ -1089,6 +1089,8 @@ mod tests {
             temp.path().join("inbox").to_str().unwrap(),
             "--trust-db",
             temp.path().join("trust.db").to_str().unwrap(),
+            "--native-manifest-db",
+            temp.path().join("native-manifests.db").to_str().unwrap(),
             "--disable-native-discovery",
             "--disable-localsend-v2",
         ]);
@@ -1227,6 +1229,8 @@ mod tests {
             temp.path().join("inbox").to_str().unwrap(),
             "--trust-db",
             temp.path().join("trust.db").to_str().unwrap(),
+            "--native-manifest-db",
+            temp.path().join("native-manifests.db").to_str().unwrap(),
             "--disable-native-discovery",
             "--disable-localsend-v2",
         ]);
