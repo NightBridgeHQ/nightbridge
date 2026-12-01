@@ -100,26 +100,30 @@ jobs:
       - run: cargo test $PACKAGE_SET --all-features
 
   build:
-    name: Build (${{ matrix.target }})
+    name: Build (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - target: x86_64-unknown-linux-gnu
+          - name: x86_64-unknown-linux-gnu
+            targets: x86_64-unknown-linux-gnu
             runner: ubuntu-latest
-          - target: x86_64-apple-darwin
+          # Both Apple targets on one Apple Silicon runner (Intel is
+          # cross-compiled, as in release.yml). A separate x86_64 job queued
+          # for a third macOS runner per PR and was routinely cancelled.
+          - name: apple-darwin (aarch64 + x86_64)
+            targets: aarch64-apple-darwin x86_64-apple-darwin
             runner: macos-latest
-          - target: aarch64-apple-darwin
-            runner: macos-latest
-          - target: x86_64-pc-windows-msvc
+          - name: x86_64-pc-windows-msvc
+            targets: x86_64-pc-windows-msvc
             runner: windows-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
         with:
-          targets: ${{ matrix.target }}
-      - run: rustup target add ${{ matrix.target }}
+          targets: ${{ matrix.targets }}
+      - run: rustup target add ${{ matrix.targets }}
       - name: Install protoc (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
@@ -138,12 +142,11 @@ jobs:
           else
             echo "PACKAGE_SET=$HEADLESS_PACKAGES" >> "$GITHUB_ENV"
           fi
-      - if: matrix.cross
-        run: cargo install cross --locked
-      - if: matrix.cross
-        run: cross build $PACKAGE_SET --release --target ${{ matrix.target }}
-      - if: '!matrix.cross'
-        run: cargo build $PACKAGE_SET --release --target ${{ matrix.target }}
+      - name: Build release targets
+        run: |
+          for target in ${{ matrix.targets }}; do
+            cargo build $PACKAGE_SET --release --target "$target"
+          done
 
   interop-localsend:
     name: LocalSend interop smoke
