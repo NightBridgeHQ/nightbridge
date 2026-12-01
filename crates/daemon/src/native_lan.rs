@@ -3,9 +3,9 @@ use std::net::IpAddr;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use lsi_core::trust::{Peer, PeerPolicy, TrustStore};
-use lsi_protocol_native_v1::discovery::{NativeDiscoveryBrowser, ResolvedNativePeer};
-use lsi_protocol_native_v1::pairing::validate_peer_info_fingerprint;
+use nightbridge_core::trust::{Peer, PeerPolicy, TrustStore};
+use nightbridge_protocol_native_v1::discovery::{NativeDiscoveryBrowser, ResolvedNativePeer};
+use nightbridge_protocol_native_v1::pairing::validate_peer_info_fingerprint;
 
 #[derive(Debug, Clone)]
 pub(crate) struct NativeLanPeer {

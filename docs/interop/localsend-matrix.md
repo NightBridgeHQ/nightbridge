@@ -18,7 +18,7 @@ fingerprints.
 `scripts/localsend-interop-smoke.sh` runs the deterministic local receive test:
 
 ```bash
-cargo test -p lsi-protocol-localsend-v2 --test interop_receive -- --nocapture
+cargo test -p nightbridge-protocol-localsend-v2 --test interop_receive -- --nocapture
 ```
 
 That test proves the LocalSend v2 client/server implementation can complete an

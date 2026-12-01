@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use lsi_proto::{
+use nightbridge_proto::{
     common::v1::Empty,
     daemon::v1::daemon_service_client::DaemonServiceClient,
     inbox::v1::{inbox_service_client::InboxServiceClient, ListInboxRequest},

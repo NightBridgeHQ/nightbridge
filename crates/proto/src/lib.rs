@@ -8,7 +8,7 @@ pub mod common {
     /// Version 1 common API messages.
     pub mod v1 {
         #![allow(missing_docs)]
-        tonic::include_proto!("lsi.common.v1");
+        tonic::include_proto!("nightbridge.common.v1");
     }
 }
 
@@ -17,7 +17,7 @@ pub mod daemon {
     /// Version 1 daemon status API.
     pub mod v1 {
         #![allow(missing_docs)]
-        tonic::include_proto!("lsi.daemon.v1");
+        tonic::include_proto!("nightbridge.daemon.v1");
     }
 }
 
@@ -27,7 +27,7 @@ pub mod peers {
     pub mod v1 {
         #![allow(missing_docs)]
         #![allow(clippy::enum_variant_names)]
-        tonic::include_proto!("lsi.peers.v1");
+        tonic::include_proto!("nightbridge.peers.v1");
     }
 }
 
@@ -36,7 +36,7 @@ pub mod transfers {
     /// Version 1 transfer API.
     pub mod v1 {
         #![allow(missing_docs)]
-        tonic::include_proto!("lsi.transfers.v1");
+        tonic::include_proto!("nightbridge.transfers.v1");
     }
 }
 
@@ -45,7 +45,7 @@ pub mod inbox {
     /// Version 1 inbox API.
     pub mod v1 {
         #![allow(missing_docs)]
-        tonic::include_proto!("lsi.inbox.v1");
+        tonic::include_proto!("nightbridge.inbox.v1");
     }
 }
 
@@ -54,7 +54,7 @@ pub mod events {
     /// Version 1 event stream API.
     pub mod v1 {
         #![allow(missing_docs)]
-        tonic::include_proto!("lsi.events.v1");
+        tonic::include_proto!("nightbridge.events.v1");
     }
 }
 

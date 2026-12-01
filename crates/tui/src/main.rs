@@ -9,11 +9,11 @@ use crossterm::{
     execute,
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
-use lsi_core::{
+use nightbridge_core::{
     api_token::{ApiTokenVault, FsApiTokenVault},
     paths,
 };
-use lsi_tui::{
+use nightbridge_tui::{
     app::{AppAction, AppState},
     client::{DaemonApiClient, DaemonApiConfig},
     ui,

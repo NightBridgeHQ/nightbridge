@@ -100,11 +100,11 @@ impl NativeTlsVault {
 
     /// Persist the native TLS identity, overwriting any previous pair.
     pub fn save(&self, identity: &NativeTlsIdentity) -> Result<()> {
-        // Owner-only for both files; see lsi_core::secure_fs (M-5).
+        // Owner-only for both files; see nightbridge_core::secure_fs (M-5).
         for (path, bytes) in
             [(self.cert_path(), &identity.cert_der), (self.key_path(), &identity.key_der)]
         {
-            lsi_core::secure_fs::write_private_file(&path, bytes)
+            nightbridge_core::secure_fs::write_private_file(&path, bytes)
                 .map_err(|error| NativeError::Crypto(error.to_string()))?;
         }
         Ok(())

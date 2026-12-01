@@ -56,11 +56,11 @@ can't set `group_imports = StdExternalCrate`, unstable features are only availab
 Focused Sprint 5 tests also passed:
 
 ```bash
-cargo test -p lsi-rendezvous
-cargo test -p lsi-protocol-native-v1 candidates
-cargo test -p lsi-protocol-native-v1 hole_punch
-cargo test -p lsi-daemon wan
-cargo test -p lsi-cli wan
+cargo test -p nightbridge-rendezvous
+cargo test -p nightbridge-protocol-native-v1 candidates
+cargo test -p nightbridge-protocol-native-v1 hole_punch
+cargo test -p nightbridge-daemon wan
+cargo test -p nightbridge-cli wan
 cargo test --test wan_netns -- --nocapture
 ```
 

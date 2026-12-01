@@ -1,7 +1,7 @@
 //! Webhook hook sink.
 
 use hmac::{Hmac, Mac};
-use lsi_core::hooks::HookEvent;
+use nightbridge_core::hooks::HookEvent;
 use reqwest::{
     header::{HeaderMap, HeaderValue, CONTENT_TYPE},
     StatusCode,
@@ -148,7 +148,7 @@ mod tests {
         routing::post,
         Router,
     };
-    use lsi_core::hooks::{HookEvent, HookEventType};
+    use nightbridge_core::hooks::{HookEvent, HookEventType};
     use tokio::{net::TcpListener, sync::Mutex};
 
     #[tokio::test]

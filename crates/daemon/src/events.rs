@@ -4,7 +4,7 @@ use std::sync::{
 };
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use lsi_proto::{
+use nightbridge_proto::{
     common::v1::ErrorDetail,
     events::v1::{
         daemon_event, DaemonEvent as ProtoDaemonEvent, DaemonEventType, InboxChanged, PeerSeen,

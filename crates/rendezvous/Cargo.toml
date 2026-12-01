@@ -1,5 +1,5 @@
 [package]
-name = "lsi-rendezvous"
+name = "nightbridge-rendezvous"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

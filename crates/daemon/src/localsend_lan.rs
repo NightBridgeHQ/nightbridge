@@ -3,7 +3,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use lsi_core::trust::{LocalSendLanPeer, TrustStore};
+use nightbridge_core::trust::{LocalSendLanPeer, TrustStore};
 use serde::Deserialize;
 use tokio::task::JoinSet;
 

@@ -46,7 +46,7 @@ Build checks:
 
 ```bash
 npm run build --prefix crates/webui
-cargo check -p lsi-gui
+cargo check -p nightbridge-gui
 ```
 
 Local Tauri build:

@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use anyhow::{anyhow, Context, Result};
-use lsi_core::hooks::HookEvent;
+use nightbridge_core::hooks::HookEvent;
 use tokio::{process::Command, time::timeout};
 
 const OUTPUT_ERROR_CAP_BYTES: usize = 4096;
@@ -64,7 +64,7 @@ fn capped_output(output: &[u8]) -> String {
 mod tests {
     use std::{fs, os::unix::fs::PermissionsExt, time::Duration};
 
-    use lsi_core::hooks::{HookEvent, HookEventType};
+    use nightbridge_core::hooks::{HookEvent, HookEventType};
     use tempfile::tempdir;
 
     use super::*;

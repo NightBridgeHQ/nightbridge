@@ -18,7 +18,7 @@ use futures_util::TryStreamExt;
 use hyper_util::rt::{TokioExecutor, TokioIo};
 use hyper_util::server::conn::auto::Builder as ConnectionBuilder;
 use hyper_util::service::TowerToHyperService;
-use lsi_core::trust::{LocalSendLanPeer, TrustStore};
+use nightbridge_core::trust::{LocalSendLanPeer, TrustStore};
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use serde::Deserialize;
 use serde_json::json;
@@ -584,7 +584,7 @@ mod tests {
     use std::net::SocketAddr;
     use std::time::Duration;
 
-    use lsi_core::trust::TrustStore;
+    use nightbridge_core::trust::TrustStore;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     use crate::dto::{

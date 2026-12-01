@@ -51,6 +51,15 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
   `NIGHTBRIDGE_REQUIRE_SIGNATURE=1` makes it mandatory.
 - Issue templates for bugs and feature requests; security reports go through
   GitHub private vulnerability reporting (SECURITY.md updated).
+- **Breaking: project identifiers renamed from `lsi` to `nightbridge`.**
+  Crates are now `nightbridge-*`. On the wire and in public surfaces:
+  gRPC packages `lsi.*.v1` → `nightbridge.*.v1` (regenerate SDK clients;
+  the Python SDK in `sdks/python` is regenerated), QUIC ALPN
+  `lsi-native-v1` → `nightbridge-native-v1`, mDNS service
+  `_lsi-native._udp` → `_nightbridge._udp`, SAS label `lsi-sas-v1` →
+  `nightbridge-sas-v1`, Prometheus metrics `lsi_*` → `nightbridge_*`, and the
+  container user `lsi` → `nightbridge`. Binary names and the HTTP API are
+  unchanged.
 - **Breaking for Native Mesh:** the identity proof format is now v2. Upgrade
   both ends together; an `alpha.1` sender is rejected by a newer receiver.
 

@@ -21,7 +21,7 @@ pub fn compute_sas(pubkey_a: &[u8; 32], pubkey_b: &[u8; 32], nonce: &[u8]) -> St
 
     let hkdf = Hkdf::<Sha256>::new(None, &input_key_material);
     let mut output_key_material = [0u8; 4];
-    hkdf.expand(b"lsi-sas-v1", &mut output_key_material)
+    hkdf.expand(b"nightbridge-sas-v1", &mut output_key_material)
         .expect("HKDF-SHA256 can expand to 4 bytes");
 
     let value = u32::from_be_bytes(output_key_material);

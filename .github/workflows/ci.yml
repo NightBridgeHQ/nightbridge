@@ -10,24 +10,24 @@ env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: "-D warnings"
   HEADLESS_PACKAGES: >-
-    -p lsi-core
-    -p lsi-proto
-    -p lsi-protocol-localsend-v2
-    -p lsi-protocol-native-v1
-    -p lsi-daemon
-    -p lsi-cli
-    -p lsi-tui
-    -p lsi-webui
-    -p lsi-rendezvous
+    -p nightbridge-core
+    -p nightbridge-proto
+    -p nightbridge-protocol-localsend-v2
+    -p nightbridge-protocol-native-v1
+    -p nightbridge-daemon
+    -p nightbridge-cli
+    -p nightbridge-tui
+    -p nightbridge-webui
+    -p nightbridge-rendezvous
   WINDOWS_PACKAGES: >-
-    -p lsi-core
-    -p lsi-proto
-    -p lsi-protocol-localsend-v2
-    -p lsi-protocol-native-v1
-    -p lsi-cli
-    -p lsi-tui
-    -p lsi-webui
-    -p lsi-rendezvous
+    -p nightbridge-core
+    -p nightbridge-proto
+    -p nightbridge-protocol-localsend-v2
+    -p nightbridge-protocol-native-v1
+    -p nightbridge-cli
+    -p nightbridge-tui
+    -p nightbridge-webui
+    -p nightbridge-rendezvous
 
 defaults:
   run:

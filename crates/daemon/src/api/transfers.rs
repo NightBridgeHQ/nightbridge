@@ -1,17 +1,17 @@
 use std::sync::Arc;
 
-use lsi_core::identity::Fingerprint;
-use lsi_core::trust::{LocalSendLanPeer, Peer, PeerPolicy, TrustStore};
-use lsi_proto::transfers::v1::{
+use nightbridge_core::identity::Fingerprint;
+use nightbridge_core::trust::{LocalSendLanPeer, Peer, PeerPolicy, TrustStore};
+use nightbridge_proto::transfers::v1::{
     send_request, transfers_service_server::TransfersService, CancelRequest, CancelResponse,
     ListActiveTransfersRequest, ListActiveTransfersResponse, ResumeRequest, ResumeResponse,
     SendRequest, SendResponse, TransferState,
 };
-use lsi_protocol_localsend_v2::{
+use nightbridge_protocol_localsend_v2::{
     client::LocalSendClient,
     dto::{DeviceInfo, Protocol},
 };
-use lsi_protocol_native_v1::client::NativeTransferClient;
+use nightbridge_protocol_native_v1::client::NativeTransferClient;
 use tonic::{Request, Response, Status};
 use uuid::Uuid;
 
@@ -306,7 +306,7 @@ fn not_found_status(error: impl std::fmt::Display) -> Status {
 
 #[cfg(test)]
 mod tests {
-    use lsi_core::identity::Fingerprint;
+    use nightbridge_core::identity::Fingerprint;
 
     use super::*;
 

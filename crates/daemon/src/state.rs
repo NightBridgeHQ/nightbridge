@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use lsi_core::{api_token::ApiToken, config::AppConfig, identity::Keypair, paths};
-use lsi_protocol_localsend_v2::server::LocalSendReceivePolicy;
 use metrics_exporter_prometheus::PrometheusHandle;
+use nightbridge_core::{api_token::ApiToken, config::AppConfig, identity::Keypair, paths};
+use nightbridge_protocol_localsend_v2::server::LocalSendReceivePolicy;
 
 use crate::{events::EventBus, Args};
 
@@ -87,12 +87,12 @@ mod tests {
     use std::path::PathBuf;
 
     use clap::Parser;
-    use lsi_core::{
+    use nightbridge_core::{
         api_token::ApiToken,
         config::{AppConfig, LocalSendConfig},
         identity::{Fingerprint, Keypair},
     };
-    use lsi_protocol_localsend_v2::server::LocalSendReceivePolicy;
+    use nightbridge_protocol_localsend_v2::server::LocalSendReceivePolicy;
 
     use crate::{paths, state::DaemonState, Args};
 
@@ -103,9 +103,9 @@ mod tests {
             "--alias",
             "workstation",
             "--trust-db",
-            "/tmp/lsi-trust.db",
+            "/tmp/nightbridge-trust.db",
             "--inbox",
-            "/tmp/lsi-inbox",
+            "/tmp/nightbridge-inbox",
             "--localsend-port",
             "4444",
             "--localsend-receive-policy",
@@ -129,8 +129,8 @@ mod tests {
 
         assert_eq!(state.alias, "workstation");
         assert_eq!(state.fingerprint, fingerprint);
-        assert_eq!(state.trust_db_path, PathBuf::from("/tmp/lsi-trust.db"));
-        assert_eq!(state.inbox_dir, PathBuf::from("/tmp/lsi-inbox"));
+        assert_eq!(state.trust_db_path, PathBuf::from("/tmp/nightbridge-trust.db"));
+        assert_eq!(state.inbox_dir, PathBuf::from("/tmp/nightbridge-inbox"));
         assert_eq!(state.localsend_port, 4444);
         assert_eq!(state.localsend_receive_policy, LocalSendReceivePolicy::Trusted);
         assert!(state.trusted_localsend_fingerprints.contains("ios-fingerprint"));

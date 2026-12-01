@@ -19,7 +19,7 @@ Sprint 4 added:
 Command:
 
 ```bash
-cargo test -p lsi-daemon hooks
+cargo test -p nightbridge-daemon hooks
 ```
 
 Result:
@@ -42,9 +42,9 @@ Covered evidence:
 Commands:
 
 ```bash
-cargo test -p lsi-daemon healthz
-cargo test -p lsi-daemon readyz
-cargo test -p lsi-daemon metrics
+cargo test -p nightbridge-daemon healthz
+cargo test -p nightbridge-daemon readyz
+cargo test -p nightbridge-daemon metrics
 ```
 
 Results:
@@ -99,7 +99,7 @@ The Docker CLI exists, but the Docker daemon was not running in this local
 environment. The equivalent release build passed:
 
 ```bash
-cargo build --release -p lsi-daemon -p lsi-cli -p lsi-tui
+cargo build --release -p nightbridge-daemon -p nightbridge-cli -p nightbridge-tui
 ```
 
 Result:

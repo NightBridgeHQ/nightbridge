@@ -5,20 +5,20 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::{Parser, ValueEnum};
-use lsi_core::{
+use nightbridge_core::{
     api_token::{ApiTokenVault, FsApiTokenVault},
     config::{load_config_or_default, AppConfig, LocalSendConfig, LoggingConfig},
     identity::{Fingerprint, FsVault, IdentityVault, Keypair},
     paths,
     trust::{LocalSendLanPeer, PeerPolicy, TrustStore},
 };
-use lsi_protocol_localsend_v2::{
+use nightbridge_protocol_localsend_v2::{
     discovery::{DiscoveryAnnouncer, LanPeer},
     dto::{DeviceInfo, Protocol},
     server::{LocalSendReceivePolicy, LocalSendServer, LocalSendServerConfig},
     tls::{TlsIdentity, TlsIdentityVault},
 };
-use lsi_protocol_native_v1::{
+use nightbridge_protocol_native_v1::{
     discovery::NativeDiscoveryAnnouncer,
     dto::{
         default_extensions, negotiate_extensions, HelloAck, NativePeerInfo, RequestTransfer,
@@ -326,7 +326,7 @@ fn config_path(args: &Args) -> PathBuf {
     args.config.clone().unwrap_or_else(|| paths::config_dir().join("config.toml"))
 }
 
-fn load_daemon_config(args: &Args) -> lsi_core::Result<AppConfig> {
+fn load_daemon_config(args: &Args) -> nightbridge_core::Result<AppConfig> {
     let mut config = load_config_or_default(&config_path(args))?;
     if let Some(url) = &args.rendezvous {
         config.wan.enabled = true;
@@ -660,9 +660,10 @@ async fn handle_native_connection(
     };
     // Prove the peer holds the private key for the identity it claims, bound to
     // this QUIC/TLS session, before deriving any identity or trust decision.
-    let channel_binding = lsi_protocol_native_v1::auth::connection_channel_binding(&connection)
-        .context("failed to derive native channel binding")?;
-    lsi_protocol_native_v1::auth::authenticate_hello(&hello, &channel_binding)
+    let channel_binding =
+        nightbridge_protocol_native_v1::auth::connection_channel_binding(&connection)
+            .context("failed to derive native channel binding")?;
+    nightbridge_protocol_native_v1::auth::authenticate_hello(&hello, &channel_binding)
         .context("native peer failed identity proof of possession")?;
     let peer = NativePeerInfo {
         alias: hello.alias.clone(),
@@ -677,7 +678,7 @@ async fn handle_native_connection(
         protocol_version: PROTOCOL_VERSION,
         alias,
         pubkey,
-        nonce: lsi_protocol_native_v1::auth::random_session_nonce(),
+        nonce: nightbridge_protocol_native_v1::auth::random_session_nonce(),
         accepted_extensions: negotiate_extensions(&default_extensions(), &hello.extensions),
     };
     stream
@@ -916,7 +917,7 @@ mod tests {
             "--alias",
             "workstation",
             "--inbox",
-            "/tmp/lsi-inbox",
+            "/tmp/nightbridge-inbox",
             "--localsend-receive-policy",
             "trusted",
             "--trusted-localsend-fingerprint",
@@ -926,7 +927,7 @@ mod tests {
 
         assert_eq!(args.localsend_port, 4444);
         assert_eq!(args.alias, "workstation");
-        assert_eq!(args.inbox, Some(PathBuf::from("/tmp/lsi-inbox")));
+        assert_eq!(args.inbox, Some(PathBuf::from("/tmp/nightbridge-inbox")));
         assert_eq!(args.localsend_receive_policy, Some(LocalSendReceivePolicyArg::Trusted));
         assert_eq!(args.trusted_localsend_fingerprint, vec!["ios-fingerprint"]);
         assert!(args.disable_localsend_v2);
@@ -990,10 +991,10 @@ mod tests {
 
     #[test]
     fn args_parse_config_override() {
-        let args = Args::parse_from(["daemon", "--config", "/tmp/lsi-config.toml"]);
+        let args = Args::parse_from(["daemon", "--config", "/tmp/nightbridge-config.toml"]);
 
-        assert_eq!(args.config, Some(PathBuf::from("/tmp/lsi-config.toml")));
-        assert_eq!(config_path(&args), PathBuf::from("/tmp/lsi-config.toml"));
+        assert_eq!(args.config, Some(PathBuf::from("/tmp/nightbridge-config.toml")));
+        assert_eq!(config_path(&args), PathBuf::from("/tmp/nightbridge-config.toml"));
     }
 
     #[test]
@@ -1054,7 +1055,7 @@ mod tests {
 
     #[test]
     fn declared_transfer_size_rejects_overflow_and_oversize() {
-        use lsi_protocol_native_v1::dto::{FileOffer, RequestTransfer};
+        use nightbridge_protocol_native_v1::dto::{FileOffer, RequestTransfer};
         let offer = |id: &str, size| FileOffer {
             file_id: id.to_string(),
             file_name: format!("{id}.bin"),
@@ -1096,7 +1097,7 @@ mod tests {
         ]);
         let identity = Keypair::generate();
         let fingerprint = Fingerprint::from_pubkey(&identity.public_bytes()).to_string();
-        let token = lsi_core::api_token::ApiToken::new("temporary-api-token").unwrap();
+        let token = nightbridge_core::api_token::ApiToken::new("temporary-api-token").unwrap();
         let state =
             DaemonState::from_args(&args, identity, fingerprint, token, AppConfig::default());
         let client_identity = Keypair::generate();
@@ -1117,21 +1118,21 @@ mod tests {
                 let client_endpoint = native_test_client_endpoint()?;
                 let connection = client_endpoint.connect(target, "localhost")?.await?;
                 let channel_binding =
-                    lsi_protocol_native_v1::auth::connection_channel_binding(&connection)?;
-                let hello = lsi_protocol_native_v1::auth::build_authenticated_hello(
+                    nightbridge_protocol_native_v1::auth::connection_channel_binding(&connection)?;
+                let hello = nightbridge_protocol_native_v1::auth::build_authenticated_hello(
                     &client_identity,
                     "client".to_string(),
                     b"test-nonce".to_vec(),
-                    lsi_protocol_native_v1::dto::default_extensions(),
+                    nightbridge_protocol_native_v1::dto::default_extensions(),
                     &channel_binding,
                 );
                 let (mut send, mut recv) = connection.open_bi().await?;
-                lsi_protocol_native_v1::framing::write_control(
+                nightbridge_protocol_native_v1::framing::write_control(
                     &mut send,
-                    &lsi_protocol_native_v1::framing::ControlMessage::Hello(hello),
+                    &nightbridge_protocol_native_v1::framing::ControlMessage::Hello(hello),
                 )
                 .await?;
-                let ack = lsi_protocol_native_v1::framing::read_control(&mut recv).await?;
+                let ack = nightbridge_protocol_native_v1::framing::read_control(&mut recv).await?;
                 anyhow::Ok((client_endpoint, connection, send, recv, ack))
             }
             .await;
@@ -1154,49 +1155,56 @@ mod tests {
                 )
             });
 
-        assert!(matches!(ack, lsi_protocol_native_v1::framing::ControlMessage::HelloAck(_)));
+        assert!(matches!(
+            ack,
+            nightbridge_protocol_native_v1::framing::ControlMessage::HelloAck(_)
+        ));
 
         let body = b"native hello file";
-        let request = lsi_protocol_native_v1::dto::RequestTransfer {
+        let request = nightbridge_protocol_native_v1::dto::RequestTransfer {
             transfer_id: "test-transfer".to_string(),
-            files: vec![lsi_protocol_native_v1::dto::FileOffer {
+            files: vec![nightbridge_protocol_native_v1::dto::FileOffer {
                 file_id: "file-0".to_string(),
                 file_name: "native.txt".to_string(),
                 size: body.len() as u64,
-                blake3: Some(lsi_protocol_native_v1::chunk::blake3_hex(body)),
+                blake3: Some(nightbridge_protocol_native_v1::chunk::blake3_hex(body)),
             }],
         };
-        lsi_protocol_native_v1::framing::write_control(
+        nightbridge_protocol_native_v1::framing::write_control(
             &mut send,
-            &lsi_protocol_native_v1::framing::ControlMessage::RequestTransfer(request),
+            &nightbridge_protocol_native_v1::framing::ControlMessage::RequestTransfer(request),
         )
         .await
         .unwrap();
-        let accepted = lsi_protocol_native_v1::framing::read_control(&mut recv).await.unwrap();
-        assert!(matches!(accepted, lsi_protocol_native_v1::framing::ControlMessage::Accept(_)));
-        lsi_protocol_native_v1::transfer::write_chunk_frame(
+        let accepted =
+            nightbridge_protocol_native_v1::framing::read_control(&mut recv).await.unwrap();
+        assert!(matches!(
+            accepted,
+            nightbridge_protocol_native_v1::framing::ControlMessage::Accept(_)
+        ));
+        nightbridge_protocol_native_v1::transfer::write_chunk_frame(
             &mut send,
-            &lsi_protocol_native_v1::transfer::TransferChunk {
+            &nightbridge_protocol_native_v1::transfer::TransferChunk {
                 file_id: "file-0".to_string(),
                 offset: 0,
-                blake3: lsi_protocol_native_v1::chunk::blake3_hex(body),
+                blake3: nightbridge_protocol_native_v1::chunk::blake3_hex(body),
                 bytes: body.to_vec(),
             },
         )
         .await
         .unwrap();
-        lsi_protocol_native_v1::framing::write_control(
+        nightbridge_protocol_native_v1::framing::write_control(
             &mut send,
-            &lsi_protocol_native_v1::framing::ControlMessage::Done(
-                lsi_protocol_native_v1::dto::DoneTransfer {
+            &nightbridge_protocol_native_v1::framing::ControlMessage::Done(
+                nightbridge_protocol_native_v1::dto::DoneTransfer {
                     transfer_id: "test-transfer".to_string(),
                 },
             ),
         )
         .await
         .unwrap();
-        let done = lsi_protocol_native_v1::framing::read_control(&mut recv).await.unwrap();
-        assert!(matches!(done, lsi_protocol_native_v1::framing::ControlMessage::Done(_)));
+        let done = nightbridge_protocol_native_v1::framing::read_control(&mut recv).await.unwrap();
+        assert!(matches!(done, nightbridge_protocol_native_v1::framing::ControlMessage::Done(_)));
         send.finish().unwrap();
 
         tokio::time::timeout(std::time::Duration::from_secs(2), async {
@@ -1236,7 +1244,7 @@ mod tests {
         ]);
         let identity = Keypair::generate();
         let fingerprint = Fingerprint::from_pubkey(&identity.public_bytes()).to_string();
-        let token = lsi_core::api_token::ApiToken::new("temporary-api-token").unwrap();
+        let token = nightbridge_core::api_token::ApiToken::new("temporary-api-token").unwrap();
         let state =
             DaemonState::from_args(&args, identity, fingerprint, token, AppConfig::default());
 
@@ -1275,26 +1283,26 @@ mod tests {
         });
 
         // Claim the victim's identity with no proof of possession.
-        let spoofed = lsi_protocol_native_v1::dto::Hello {
-            protocol_version: lsi_protocol_native_v1::dto::PROTOCOL_VERSION,
+        let spoofed = nightbridge_protocol_native_v1::dto::Hello {
+            protocol_version: nightbridge_protocol_native_v1::dto::PROTOCOL_VERSION,
             alias: "attacker".to_string(),
             pubkey: victim.public_bytes(),
             nonce: b"spoofed".to_vec(),
-            extensions: lsi_protocol_native_v1::dto::default_extensions(),
+            extensions: nightbridge_protocol_native_v1::dto::default_extensions(),
             identity_proof: Vec::new(),
         };
         let (mut send, mut recv) = connection.open_bi().await.unwrap();
-        lsi_protocol_native_v1::framing::write_control(
+        nightbridge_protocol_native_v1::framing::write_control(
             &mut send,
-            &lsi_protocol_native_v1::framing::ControlMessage::Hello(spoofed),
+            &nightbridge_protocol_native_v1::framing::ControlMessage::Hello(spoofed),
         )
         .await
         .unwrap();
 
         // Connection/stream closed or any non-ack response means the spoof was rejected;
         // only a HelloAck would indicate the daemon wrongly accepted the spoofed identity.
-        if let Ok(lsi_protocol_native_v1::framing::ControlMessage::HelloAck(_)) =
-            lsi_protocol_native_v1::framing::read_control(&mut recv).await
+        if let Ok(nightbridge_protocol_native_v1::framing::ControlMessage::HelloAck(_)) =
+            nightbridge_protocol_native_v1::framing::read_control(&mut recv).await
         {
             panic!("daemon accepted a spoofed hello lacking a valid identity proof");
         }
@@ -1354,13 +1362,13 @@ mod tests {
             }
         }
 
-        lsi_protocol_native_v1::tls::ensure_ring_crypto_provider();
+        nightbridge_protocol_native_v1::tls::ensure_ring_crypto_provider();
         let mut rustls_config = rustls::ClientConfig::builder()
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(TrustAnyServer))
             .with_no_client_auth();
         rustls_config.alpn_protocols =
-            vec![lsi_protocol_native_v1::transport::NATIVE_ALPN.to_vec()];
+            vec![nightbridge_protocol_native_v1::transport::NATIVE_ALPN.to_vec()];
         let quic_crypto = QuicClientConfig::try_from(rustls_config)?;
         let client_config = quinn::ClientConfig::new(Arc::new(quic_crypto));
         let mut endpoint = quinn::Endpoint::client(SocketAddr::from(([127, 0, 0, 1], 0)))?;

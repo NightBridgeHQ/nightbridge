@@ -2,8 +2,8 @@
 
 use anyhow::{Context, Result};
 use clap::Subcommand;
-use lsi_core::identity::{Fingerprint, FsVault, IdentityVault, Keypair};
-use lsi_core::paths;
+use nightbridge_core::identity::{Fingerprint, FsVault, IdentityVault, Keypair};
+use nightbridge_core::paths;
 
 #[derive(Subcommand)]
 pub enum Cmd {

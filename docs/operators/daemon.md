@@ -8,7 +8,7 @@ serves the API/WebUI, advertises native peers, and owns local runtime state.
 Build locally:
 
 ```bash
-cargo build --release -p lsi-daemon
+cargo build --release -p nightbridge-daemon
 ```
 
 Install the binary and systemd unit:

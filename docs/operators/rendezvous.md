@@ -13,7 +13,7 @@ Use the full deployment guide:
 Build:
 
 ```bash
-cargo build --release -p lsi-rendezvous
+cargo build --release -p nightbridge-rendezvous
 ```
 
 Example run:

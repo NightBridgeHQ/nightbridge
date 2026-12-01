@@ -63,12 +63,12 @@ fi
 [[ -d "$proto_root" ]] || die "proto root not found: $proto_root"
 
 proto_files=(
-  "$proto_root/lsi/common/v1/common.proto"
-  "$proto_root/lsi/daemon/v1/daemon.proto"
-  "$proto_root/lsi/peers/v1/peers.proto"
-  "$proto_root/lsi/transfers/v1/transfers.proto"
-  "$proto_root/lsi/inbox/v1/inbox.proto"
-  "$proto_root/lsi/events/v1/events.proto"
+  "$proto_root/nightbridge/common/v1/common.proto"
+  "$proto_root/nightbridge/daemon/v1/daemon.proto"
+  "$proto_root/nightbridge/peers/v1/peers.proto"
+  "$proto_root/nightbridge/transfers/v1/transfers.proto"
+  "$proto_root/nightbridge/inbox/v1/inbox.proto"
+  "$proto_root/nightbridge/events/v1/events.proto"
 )
 
 for proto_file in "${proto_files[@]}"; do
@@ -122,20 +122,20 @@ generate_go() {
     -I "$proto_root" \
     --go_out="$out_dir" \
     --go_opt=paths=source_relative \
-    --go_opt=Mlsi/common/v1/common.proto="$module/lsi/common/v1" \
-    --go_opt=Mlsi/daemon/v1/daemon.proto="$module/lsi/daemon/v1" \
-    --go_opt=Mlsi/peers/v1/peers.proto="$module/lsi/peers/v1" \
-    --go_opt=Mlsi/transfers/v1/transfers.proto="$module/lsi/transfers/v1" \
-    --go_opt=Mlsi/inbox/v1/inbox.proto="$module/lsi/inbox/v1" \
-    --go_opt=Mlsi/events/v1/events.proto="$module/lsi/events/v1" \
+    --go_opt=Mnightbridge/common/v1/common.proto="$module/nightbridge/common/v1" \
+    --go_opt=Mnightbridge/daemon/v1/daemon.proto="$module/nightbridge/daemon/v1" \
+    --go_opt=Mnightbridge/peers/v1/peers.proto="$module/nightbridge/peers/v1" \
+    --go_opt=Mnightbridge/transfers/v1/transfers.proto="$module/nightbridge/transfers/v1" \
+    --go_opt=Mnightbridge/inbox/v1/inbox.proto="$module/nightbridge/inbox/v1" \
+    --go_opt=Mnightbridge/events/v1/events.proto="$module/nightbridge/events/v1" \
     --connect-go_out="$out_dir" \
     --connect-go_opt=paths=source_relative \
-    --connect-go_opt=Mlsi/common/v1/common.proto="$module/lsi/common/v1" \
-    --connect-go_opt=Mlsi/daemon/v1/daemon.proto="$module/lsi/daemon/v1" \
-    --connect-go_opt=Mlsi/peers/v1/peers.proto="$module/lsi/peers/v1" \
-    --connect-go_opt=Mlsi/transfers/v1/transfers.proto="$module/lsi/transfers/v1" \
-    --connect-go_opt=Mlsi/inbox/v1/inbox.proto="$module/lsi/inbox/v1" \
-    --connect-go_opt=Mlsi/events/v1/events.proto="$module/lsi/events/v1" \
+    --connect-go_opt=Mnightbridge/common/v1/common.proto="$module/nightbridge/common/v1" \
+    --connect-go_opt=Mnightbridge/daemon/v1/daemon.proto="$module/nightbridge/daemon/v1" \
+    --connect-go_opt=Mnightbridge/peers/v1/peers.proto="$module/nightbridge/peers/v1" \
+    --connect-go_opt=Mnightbridge/transfers/v1/transfers.proto="$module/nightbridge/transfers/v1" \
+    --connect-go_opt=Mnightbridge/inbox/v1/inbox.proto="$module/nightbridge/inbox/v1" \
+    --connect-go_opt=Mnightbridge/events/v1/events.proto="$module/nightbridge/events/v1" \
     "${proto_files[@]}"
 }
 

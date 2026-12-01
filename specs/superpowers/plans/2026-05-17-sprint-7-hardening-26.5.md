@@ -243,8 +243,8 @@ Expected initially: FAIL because `NativeDialTrust` does not exist.
 Run:
 
 ```bash
-cargo test -p lsi-protocol-native-v1 native_server_verifier --no-default-features
-cargo test -p lsi-protocol-native-v1 dialer_requires_expected_certificate_fingerprint --no-default-features
+cargo test -p nightbridge-protocol-native-v1 native_server_verifier --no-default-features
+cargo test -p nightbridge-protocol-native-v1 dialer_requires_expected_certificate_fingerprint --no-default-features
 ```
 
 Expected: FAIL at compile/test level for missing verifier types.
@@ -361,10 +361,10 @@ Expected: no matches.
 Run:
 
 ```bash
-cargo test -p lsi-protocol-native-v1 native_server_verifier
-cargo test -p lsi-protocol-native-v1 hole_punch
-cargo test -p lsi-daemon wan
-cargo test -p lsi-cli cli_smoke
+cargo test -p nightbridge-protocol-native-v1 native_server_verifier
+cargo test -p nightbridge-protocol-native-v1 hole_punch
+cargo test -p nightbridge-daemon wan
+cargo test -p nightbridge-cli cli_smoke
 ```
 
 Expected: PASS.
@@ -427,10 +427,10 @@ Before `send_files_to_wan_peer` dials candidates:
 Run:
 
 ```bash
-cargo test -p lsi-core trust
-cargo test -p lsi-daemon grpc_send_wan
-cargo test -p lsi-daemon wan
-cargo test -p lsi-protocol-native-v1
+cargo test -p nightbridge-core trust
+cargo test -p nightbridge-daemon grpc_send_wan
+cargo test -p nightbridge-daemon wan
+cargo test -p nightbridge-protocol-native-v1
 ```
 
 Expected: PASS.
@@ -525,7 +525,7 @@ echo "NBRG_SOAK_LOG=$NBRG_SOAK_LOG"
 NBRG_SOAK=1 \
 NBRG_SOAK_BYTES="$NBRG_SOAK_BYTES" \
 NBRG_SOAK_RECONNECTS="$NBRG_SOAK_RECONNECTS" \
-cargo test -p lsi-protocol-native-v1 --test soak_resume -- --ignored --nocapture \
+cargo test -p nightbridge-protocol-native-v1 --test soak_resume -- --ignored --nocapture \
   2>&1 | tee "$NBRG_SOAK_LOG"
 ```
 
@@ -545,7 +545,7 @@ Run:
 
 ```bash
 bash -n scripts/native-soak.sh
-cargo test -p lsi-protocol-native-v1 --test soak_resume patterned_bytes_have_stable_hash
+cargo test -p nightbridge-protocol-native-v1 --test soak_resume patterned_bytes_have_stable_hash
 NBRG_SOAK_BYTES=1048576 NBRG_SOAK_RECONNECTS=2 bash scripts/native-soak.sh
 rg -n "7-day|heaptrack|valgrind|NBRG_SOAK_BYTES|pass/fail" docs/operations/soak-testing.md
 ```
@@ -592,7 +592,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-cargo test -p lsi-protocol-localsend-v2 --test interop_receive -- --nocapture
+cargo test -p nightbridge-protocol-localsend-v2 --test interop_receive -- --nocapture
 
 cat <<'MSG'
 Official LocalSend app matrix is manual unless NBRG_OFFICIAL_LOCALSEND_ARTIFACT
@@ -643,7 +643,7 @@ git commit -s -m "test(interop): formalize localsend matrix"
 Update `scripts/gui-smoke.sh` to:
 
 1. Build WebUI.
-2. Check `lsi-gui`.
+2. Check `nightbridge-gui`.
 3. Check `tauri-driver`.
 4. If `NBRG_GUI_SMOKE_STRICT=1`, fail when `tauri-driver` is missing.
 5. If present, start `tauri-driver`, run a bounded Tauri/WebDriver launch check, then clean up.
@@ -1099,7 +1099,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
-cargo test -p lsi-protocol-native-v1 --test soak_resume patterned_bytes_have_stable_hash
+cargo test -p nightbridge-protocol-native-v1 --test soak_resume patterned_bytes_have_stable_hash
 cargo test --test gui_smoke -- --nocapture
 bash scripts/localsend-interop-smoke.sh
 ```
@@ -1147,7 +1147,7 @@ Run:
 
 ```bash
 bash scripts/preflight-26.5.sh
-cargo test -p lsi-protocol-native-v1 --test soak_resume -- --ignored --nocapture
+cargo test -p nightbridge-protocol-native-v1 --test soak_resume -- --ignored --nocapture
 ```
 
 If a real 7-day soak has been run, record the exact external evidence path. If not, mark 26.5 as not releasable yet and record the short soak result only.

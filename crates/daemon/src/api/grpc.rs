@@ -2,7 +2,7 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-use lsi_proto::{
+use nightbridge_proto::{
     common::v1::Empty,
     daemon::v1::{
         daemon_service_server::{DaemonService, DaemonServiceServer},
@@ -142,11 +142,11 @@ mod tests {
     use std::time::Duration;
 
     use clap::Parser;
-    use lsi_core::{
+    use nightbridge_core::{
         api_token::ApiToken,
         identity::{Fingerprint, Keypair},
     };
-    use lsi_proto::{
+    use nightbridge_proto::{
         common::v1::Empty,
         daemon::v1::daemon_service_client::DaemonServiceClient,
         events::v1::{
@@ -164,7 +164,7 @@ mod tests {
             ListActiveTransfersRequest, SendRequest,
         },
     };
-    use lsi_protocol_localsend_v2::{
+    use nightbridge_protocol_localsend_v2::{
         dto::{DeviceInfo, Protocol},
         server::{LocalSendReceivePolicy, LocalSendServer, LocalSendServerConfig},
     };
@@ -251,9 +251,9 @@ mod tests {
     #[tokio::test]
     async fn grpc_list_trusted_returns_trust_store_peers() {
         let fixture = ApiFixture::start().await;
-        let trusted = lsi_core::trust::TrustStore::open(&fixture.state.trust_db_path)
+        let trusted = nightbridge_core::trust::TrustStore::open(&fixture.state.trust_db_path)
             .unwrap()
-            .trust([7; 32], "workstation", lsi_core::trust::PeerPolicy::AutoAccept)
+            .trust([7; 32], "workstation", nightbridge_core::trust::PeerPolicy::AutoAccept)
             .unwrap();
         let mut client = fixture.peers_client().await;
 
@@ -279,7 +279,7 @@ mod tests {
     #[tokio::test]
     async fn grpc_lists_pending_localsend_peers_and_approves_or_denies() {
         let fixture = ApiFixture::start().await;
-        lsi_core::trust::TrustStore::open(&fixture.state.trust_db_path)
+        nightbridge_core::trust::TrustStore::open(&fixture.state.trust_db_path)
             .unwrap()
             .record_pending_localsend_peer("AA:BB", "iOS Test Device", Some("192.0.2.53"))
             .unwrap();
@@ -334,7 +334,8 @@ mod tests {
     #[tokio::test]
     async fn grpc_list_lan_does_not_treat_trusted_source_ip_as_discovery() {
         let fixture = ApiFixture::start().await;
-        let store = lsi_core::trust::TrustStore::open(&fixture.state.trust_db_path).unwrap();
+        let store =
+            nightbridge_core::trust::TrustStore::open(&fixture.state.trust_db_path).unwrap();
         store
             .record_pending_localsend_peer("AA:BB", "Android Test Device", Some("192.0.2.81"))
             .unwrap();
@@ -358,9 +359,10 @@ mod tests {
     #[tokio::test]
     async fn grpc_list_lan_returns_registered_localsend_discovery_peer() {
         let fixture = ApiFixture::start().await;
-        let store = lsi_core::trust::TrustStore::open(&fixture.state.trust_db_path).unwrap();
+        let store =
+            nightbridge_core::trust::TrustStore::open(&fixture.state.trust_db_path).unwrap();
         store
-            .record_localsend_lan_peer(lsi_core::trust::LocalSendLanPeer {
+            .record_localsend_lan_peer(nightbridge_core::trust::LocalSendLanPeer {
                 fingerprint: "AA:BB".to_string(),
                 alias: "Android Test Device".to_string(),
                 source_ip: "192.0.2.81".to_string(),
@@ -530,9 +532,9 @@ mod tests {
         let source = source_dir.path().join("note.txt");
         tokio::fs::write(&source, b"hello discovered peer").await.unwrap();
         let (addr, shutdown, server_task) = spawn_localsend_receiver(receiver_dir.path()).await;
-        lsi_core::trust::TrustStore::open(&fixture.state.trust_db_path)
+        nightbridge_core::trust::TrustStore::open(&fixture.state.trust_db_path)
             .unwrap()
-            .record_localsend_lan_peer(lsi_core::trust::LocalSendLanPeer {
+            .record_localsend_lan_peer(nightbridge_core::trust::LocalSendLanPeer {
                 fingerprint: "receiver-fingerprint".to_string(),
                 alias: "receiver".to_string(),
                 source_ip: addr.ip().to_string(),
@@ -627,7 +629,7 @@ mod tests {
                 identity,
                 fingerprint.clone(),
                 ApiToken::new("test-token").unwrap(),
-                lsi_core::config::AppConfig::default(),
+                nightbridge_core::config::AppConfig::default(),
             ));
             let runtime = start_grpc_runtime(Arc::clone(&state), 0).await.unwrap();
 
@@ -721,7 +723,7 @@ mod tests {
     ) -> (
         SocketAddr,
         tokio::sync::oneshot::Sender<()>,
-        tokio::task::JoinHandle<lsi_protocol_localsend_v2::Result<()>>,
+        tokio::task::JoinHandle<nightbridge_protocol_localsend_v2::Result<()>>,
     ) {
         let config = LocalSendServerConfig {
             bind_addr: "127.0.0.1:0".parse().unwrap(),

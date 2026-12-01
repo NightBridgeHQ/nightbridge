@@ -9,7 +9,7 @@ ecosystem without keeping the official desktop app open.
 1. Build or install the daemon.
 
    ```bash
-   cargo build --release -p lsi-daemon
+   cargo build --release -p nightbridge-daemon
    ```
 
    The GHCR container preview is also available for testers:

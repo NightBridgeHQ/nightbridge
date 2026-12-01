@@ -14,7 +14,7 @@
 
 **Must ship by end of Sprint 6:**
 
-1. `lsi-gui` builds as a real Tauri desktop app instead of a stub crate.
+1. `nightbridge-gui` builds as a real Tauri desktop app instead of a stub crate.
 2. The app bundles the existing `crates/webui/dist` frontend.
 3. First-launch mode selection supports at least `Remote daemon` and `Standalone local daemon`.
 4. Remote mode stores endpoint and token locally, then loads status, peers, inbox, transfers, and events from the selected daemon.
@@ -184,7 +184,7 @@ mod tests {
 Run:
 
 ```bash
-cargo test -p lsi-gui app_name_is_stable
+cargo test -p nightbridge-gui app_name_is_stable
 ```
 
 Expected: PASS.
@@ -254,8 +254,8 @@ fn main() {
 Run:
 
 ```bash
-cargo check -p lsi-gui
-cargo test -p lsi-gui
+cargo check -p nightbridge-gui
+cargo test -p nightbridge-gui
 npm run build --prefix crates/webui
 ```
 
@@ -317,7 +317,7 @@ Run:
 ```bash
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
-cargo test -p lsi-webui
+cargo test -p nightbridge-webui
 ```
 
 Expected: PASS.
@@ -405,8 +405,8 @@ Use `tauri::generate_handler![gui_load_settings, gui_save_settings]`.
 Run:
 
 ```bash
-cargo test -p lsi-gui settings
-cargo check -p lsi-gui
+cargo test -p nightbridge-gui settings
+cargo check -p nightbridge-gui
 ```
 
 Expected: PASS.
@@ -468,7 +468,7 @@ Run:
 ```bash
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
-cargo check -p lsi-gui
+cargo check -p nightbridge-gui
 ```
 
 Expected: PASS.
@@ -493,7 +493,7 @@ git commit -s -m "feat(webui): add desktop mode selector"
 Use a temporary config/state root and start:
 
 ```bash
-cargo run -p lsi-daemon -- --api-bind 127.0.0.1:53317
+cargo run -p nightbridge-daemon -- --api-bind 127.0.0.1:53317
 ```
 
 Record the token path or configured token needed for API access.
@@ -530,7 +530,7 @@ Run:
 ```bash
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
-cargo test -p lsi-daemon api::http
+cargo test -p nightbridge-daemon api::http
 ```
 
 Expected: PASS.
@@ -558,7 +558,7 @@ Test without spawning:
 ```rust
 #[test]
 fn daemon_args_use_loopback_api_and_private_state_root() {
-    let spec = DaemonSpec::new_for_test("/tmp/lsi-gui-test");
+    let spec = DaemonSpec::new_for_test("/tmp/nightbridge-gui-test");
 
     assert!(spec.args.contains(&"--api-bind".to_string()));
     assert!(spec.args.iter().any(|arg| arg == "127.0.0.1:0"));
@@ -605,8 +605,8 @@ fn gui_stop_embedded_daemon(...)
 Run:
 
 ```bash
-cargo test -p lsi-gui daemon
-cargo check -p lsi-gui
+cargo test -p nightbridge-gui daemon
+cargo check -p nightbridge-gui
 ```
 
 Expected: PASS.
@@ -651,7 +651,7 @@ Run:
 ```bash
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
-cargo check -p lsi-gui
+cargo check -p nightbridge-gui
 ```
 
 Expected: PASS.
@@ -689,7 +689,7 @@ If diagnostics are not exposed, add a focused daemon test that a WAN direct-path
 Run:
 
 ```bash
-cargo test -p lsi-daemon wan diagnostics
+cargo test -p nightbridge-daemon wan diagnostics
 ```
 
 Expected before implementation: FAIL if test is new.
@@ -705,8 +705,8 @@ Do not rewrite the transfer model beyond what the UI needs.
 Run:
 
 ```bash
-cargo test -p lsi-daemon wan
-cargo test -p lsi-protocol-native-v1 hole_punch
+cargo test -p nightbridge-daemon wan
+cargo test -p nightbridge-protocol-native-v1 hole_punch
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
 ```
@@ -761,7 +761,7 @@ Run:
 ```bash
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
-cargo check -p lsi-gui
+cargo check -p nightbridge-gui
 ```
 
 Expected: PASS.
@@ -896,7 +896,7 @@ Document:
 
 ```bash
 npm run build --prefix crates/webui
-cargo check -p lsi-gui
+cargo check -p nightbridge-gui
 ```
 
 Add the selected Tauri run/build command from Task 6.1.
@@ -928,8 +928,8 @@ git commit -s -m "docs(readme): add sprint 6 GUI status"
 Run:
 
 ```bash
-cargo check -p lsi-gui
-cargo test -p lsi-gui
+cargo check -p nightbridge-gui
+cargo test -p nightbridge-gui
 npm run check --prefix crates/webui
 npm run build --prefix crates/webui
 cargo test --test gui_smoke -- --nocapture
@@ -1048,7 +1048,7 @@ Sprint 6 is complete only when:
 2. `cargo clippy --workspace --all-targets -- -D warnings` passes or every failure is documented as unrelated pre-existing debt.
 3. `npm run check --prefix crates/webui` passes.
 4. `npm run build --prefix crates/webui` passes.
-5. `lsi-gui` is a real Tauri app and not a stub crate.
+5. `nightbridge-gui` is a real Tauri app and not a stub crate.
 6. Remote mode can load daemon status from a configured endpoint.
 7. Standalone mode can start or clearly fail to start the local daemon with actionable diagnostics.
 8. WAN/direct-path diagnostics are visible in the GUI.

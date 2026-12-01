@@ -5,12 +5,12 @@ use std::path::PathBuf;
 use crate::daemon_client::{self, DaemonClientConfig};
 use anyhow::{bail, Context, Result};
 use clap::Args;
-use lsi_core::identity::{Fingerprint, FsVault, IdentityVault, Keypair};
-use lsi_core::paths;
-use lsi_proto::transfers::v1::{send_request, SendRequest};
-use lsi_protocol_localsend_v2::client::LocalSendClient;
-use lsi_protocol_localsend_v2::dto::{DeviceInfo, Protocol};
-use lsi_protocol_native_v1::client::NativeTransferClient;
+use nightbridge_core::identity::{Fingerprint, FsVault, IdentityVault, Keypair};
+use nightbridge_core::paths;
+use nightbridge_proto::transfers::v1::{send_request, SendRequest};
+use nightbridge_protocol_localsend_v2::client::LocalSendClient;
+use nightbridge_protocol_localsend_v2::dto::{DeviceInfo, Protocol};
+use nightbridge_protocol_native_v1::client::NativeTransferClient;
 
 /// Send files to a LocalSend peer.
 #[derive(Args)]

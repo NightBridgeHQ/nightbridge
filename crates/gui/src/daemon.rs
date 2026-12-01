@@ -238,12 +238,15 @@ mod tests {
 
     #[test]
     fn daemon_args_use_loopback_api_and_private_state_root() {
-        let spec = DaemonSpec::new_for_test("/tmp/lsi-gui-test");
+        let spec = DaemonSpec::new_for_test("/tmp/nightbridge-gui-test");
 
         assert!(spec.args.contains(&"--api-http-port".to_string()));
         assert!(spec.args.contains(&"--api-grpc-port".to_string()));
-        assert!(spec.env.iter().any(|(key, value)| key == "HOME" && value == "/tmp/lsi-gui-test"));
-        assert!(spec.args.iter().any(|arg| arg == "/tmp/lsi-gui-test/inbox"));
+        assert!(spec
+            .env
+            .iter()
+            .any(|(key, value)| key == "HOME" && value == "/tmp/nightbridge-gui-test"));
+        assert!(spec.args.iter().any(|arg| arg == "/tmp/nightbridge-gui-test/inbox"));
     }
 
     #[test]

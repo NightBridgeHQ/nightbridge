@@ -13,7 +13,7 @@ use crate::{NativeError, Result};
 ///
 /// The service label is intentionally short enough for the conservative DNS-SD
 /// 15-byte service-name limit enforced by `mdns-sd`.
-pub const NATIVE_MDNS_SERVICE_TYPE: &str = "_lsi-native._udp.local.";
+pub const NATIVE_MDNS_SERVICE_TYPE: &str = "_nightbridge._udp.local.";
 
 const TXT_ALIAS: &str = "alias";
 const TXT_FINGERPRINT: &str = "fingerprint";

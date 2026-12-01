@@ -4,19 +4,19 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{bail, Context, Result};
-use lsi_protocol_native_v1::candidates::{
+use nightbridge_protocol_native_v1::candidates::{
     gather_candidates, CandidateKind as NativeCandidateKind, NativeCandidate,
 };
-use lsi_rendezvous::client::RendezvousClient;
-use lsi_rendezvous::protocol::{
+use nightbridge_rendezvous::client::RendezvousClient;
+use nightbridge_rendezvous::protocol::{
     Candidate, CandidateKind, LookupRequest, NotifyRequest, RegisterRequest, RegisteredResponse,
 };
 use tokio::task::JoinHandle;
 use tracing::{info, warn};
 
 use crate::state::DaemonState;
-use lsi_core::config::WanConfig;
-use lsi_core::identity::Keypair;
+use nightbridge_core::config::WanConfig;
+use nightbridge_core::identity::Keypair;
 
 /// Background WAN rendezvous registration task.
 pub(crate) struct WanRuntime {
@@ -247,10 +247,10 @@ mod tests {
 
     use anyhow::anyhow;
     use clap::Parser;
-    use lsi_core::api_token::ApiToken;
-    use lsi_core::config::{AppConfig, WanConfig};
-    use lsi_core::identity::{Fingerprint, Keypair};
-    use lsi_rendezvous::server::{RendezvousServer, RendezvousServerConfig};
+    use nightbridge_core::api_token::ApiToken;
+    use nightbridge_core::config::{AppConfig, WanConfig};
+    use nightbridge_core::identity::{Fingerprint, Keypair};
+    use nightbridge_rendezvous::server::{RendezvousServer, RendezvousServerConfig};
 
     use crate::Args;
 

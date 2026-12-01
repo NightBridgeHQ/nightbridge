@@ -1,9 +1,9 @@
 use tempfile::TempDir;
 use tokio::fs;
 
-use lsi_protocol_native_v1::dto::{default_extensions, NativePeerInfo};
-use lsi_protocol_native_v1::manifest::ManifestStore;
-use lsi_protocol_native_v1::transfer::{NativeTransferReceiver, NativeTransferSender};
+use nightbridge_protocol_native_v1::dto::{default_extensions, NativePeerInfo};
+use nightbridge_protocol_native_v1::manifest::ManifestStore;
+use nightbridge_protocol_native_v1::transfer::{NativeTransferReceiver, NativeTransferSender};
 
 fn peer() -> NativePeerInfo {
     NativePeerInfo {

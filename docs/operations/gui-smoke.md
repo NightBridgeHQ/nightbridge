@@ -1,6 +1,6 @@
 # GUI Smoke Testing
 
-The GUI smoke path verifies that the Svelte WebUI builds, the `lsi-gui` Tauri
+The GUI smoke path verifies that the Svelte WebUI builds, the `nightbridge-gui` Tauri
 crate type-checks, and WebDriver tooling is available when a strict GUI run is
 requested.
 
@@ -41,7 +41,7 @@ Local 26.5 evidence:
 - Date: 2026-05-17
 - Host: local macOS workstation
 - Command: `NBRG_RUN_GUI_SMOKE=1 cargo test --test gui_smoke -- --nocapture`
-- Result: passed in non-strict mode; WebUI production build and `lsi-gui`
+- Result: passed in non-strict mode; WebUI production build and `nightbridge-gui`
   crate check succeeded
 - Strict WebDriver status: skipped because `tauri-driver` is not installed
 
