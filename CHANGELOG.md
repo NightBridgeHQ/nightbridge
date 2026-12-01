@@ -17,6 +17,11 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
   different content. Only the original peer can resume a transfer, only while
   it is open, and only with the same files; finished transfers cannot be
   replayed. File ids are limited to `[A-Za-z0-9_-]{1,64}` (H-2).
+- LocalSend upload tokens are compared in constant time (M-8).
+- LocalSend `prepare-upload` is bounded: at most 10,000 files per session,
+  32 live sessions, 256-byte file ids and 1 KiB file names; previews and
+  metadata are not kept in memory, and a session is freed as soon as all of
+  its files arrive instead of waiting for the TTL (M-6).
 - The native identity proof now signs the whole `Hello` transcript (protocol
   version, nonce, extensions), and receivers reject other protocol versions,
   so extension or version tampering fails the handshake (M-1).

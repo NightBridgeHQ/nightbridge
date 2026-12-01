@@ -4,10 +4,21 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use subtle::ConstantTimeEq;
 use uuid::Uuid;
 
 use crate::dto::{FileMeta, PrepareUploadRequest};
 use crate::{LocalSendError, Result};
+
+/// Maximum files accepted in one prepare-upload request (M-6). Generous enough
+/// for folder sends; the JSON body itself is capped by axum's 2 MiB default.
+pub const MAX_FILES_PER_SESSION: usize = 10_000;
+/// Maximum upload sessions held in memory at once (M-6).
+pub const MAX_LIVE_SESSIONS: usize = 32;
+/// Maximum length in bytes of a sender file id (M-6).
+pub const MAX_FILE_ID_BYTES: usize = 256;
+/// Maximum length in bytes of a sender file name (M-6).
+pub const MAX_FILE_NAME_BYTES: usize = 1024;
 
 /// Prepared upload session returned after validating a prepare-upload request.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -60,18 +71,29 @@ impl SessionManager {
     /// Validates a prepare-upload request and stores a new upload session.
     pub fn prepare(&self, request: PrepareUploadRequest) -> Result<PreparedSession> {
         validate_file_ids(&request)?;
+        if request.files.len() > MAX_FILES_PER_SESSION {
+            return Err(session_error("too many files in one session"));
+        }
 
         let session_id = Uuid::new_v4().to_string();
         let mut prepared_files = BTreeMap::new();
         let mut session_files = BTreeMap::new();
 
-        for (file_id, meta) in request.files {
+        for (file_id, mut meta) in request.files {
+            // Previews and free-form metadata are never used by the receiver; drop them
+            // so a held session only costs its ids, names and tokens (M-6).
+            meta.preview = None;
+            meta.metadata = None;
             let token = Uuid::new_v4().to_string();
             prepared_files.insert(file_id.clone(), token.clone());
             session_files.insert(file_id, SessionFile { token, meta, uploaded: false });
         }
 
         let mut sessions = self.lock_sessions()?;
+        prune_expired_locked(&mut sessions);
+        if sessions.len() >= MAX_LIVE_SESSIONS {
+            return Err(session_error("too many active upload sessions"));
+        }
         sessions.insert(
             session_id.clone(),
             Session { expires_at: Instant::now() + self.ttl, files: session_files },
@@ -97,7 +119,9 @@ impl SessionManager {
             return Err(session_error("file already uploaded"));
         }
 
-        if file.token != token {
+        // Constant-time so response timing does not reveal how much of a guessed
+        // token matched (M-8).
+        if !bool::from(file.token.as_bytes().ct_eq(token.as_bytes())) {
             return Err(session_error("invalid upload token"));
         }
 
@@ -119,6 +143,11 @@ impl SessionManager {
         let file = session.files.get_mut(file_id).ok_or_else(|| session_error("unknown file"))?;
 
         file.uploaded = true;
+        // Free the session as soon as every file has arrived instead of holding it
+        // for the full TTL (M-6).
+        if session.files.values().all(|file| file.uploaded) {
+            sessions.remove(session_id);
+        }
         Ok(())
     }
 
@@ -168,6 +197,10 @@ fn validate_file_ids(request: &PrepareUploadRequest) -> Result<()> {
 
         if !seen.insert(meta.id.as_str()) {
             return Err(session_error("duplicate file id"));
+        }
+
+        if meta.id.len() > MAX_FILE_ID_BYTES || meta.file_name.len() > MAX_FILE_NAME_BYTES {
+            return Err(session_error("file id or name is too long"));
         }
     }
 
@@ -299,6 +332,61 @@ mod tests {
         assert!(manager
             .authorize_upload(&prepared.session_id, "file-2", &prepared.files["file-2"])
             .is_err());
+    }
+
+    #[test]
+    fn prepare_rejects_too_many_files_and_overlong_names() {
+        let manager = SessionManager::new(Duration::from_secs(60));
+        let too_many = PrepareUploadRequest {
+            info: device_info(),
+            files: (0..=super::MAX_FILES_PER_SESSION)
+                .map(|i| (format!("f{i}"), file_meta(&format!("f{i}"))))
+                .collect(),
+        };
+        let mut long_name = file_meta("file-1");
+        long_name.file_name = "x".repeat(super::MAX_FILE_NAME_BYTES + 1);
+
+        assert!(manager.prepare(too_many).is_err());
+        assert!(manager.prepare(prepare_request([("file-1", long_name)])).is_err());
+    }
+
+    #[test]
+    fn prepare_caps_live_sessions_and_drops_previews() {
+        let manager = SessionManager::new(Duration::from_secs(60));
+        let mut with_preview = file_meta("file-1");
+        with_preview.preview = Some("x".repeat(1024));
+        let prepared = manager.prepare(prepare_request([("file-1", with_preview)])).unwrap();
+        let stored = manager
+            .authorize_upload(&prepared.session_id, "file-1", &prepared.files["file-1"])
+            .unwrap();
+        assert_eq!(stored.meta.preview, None);
+
+        for _ in 1..super::MAX_LIVE_SESSIONS {
+            manager.prepare(prepare_request([("file-1", file_meta("file-1"))])).unwrap();
+        }
+        assert!(manager.prepare(prepare_request([("file-1", file_meta("file-1"))])).is_err());
+
+        manager.cancel(&prepared.session_id).unwrap();
+        assert!(manager.prepare(prepare_request([("file-1", file_meta("file-1"))])).is_ok());
+    }
+
+    #[test]
+    fn session_is_freed_once_every_file_is_uploaded() {
+        let manager = SessionManager::new(Duration::from_secs(60));
+        let prepared = manager
+            .prepare(prepare_request([
+                ("file-1", file_meta("file-1")),
+                ("file-2", file_meta("file-2")),
+            ]))
+            .unwrap();
+
+        manager.mark_uploaded(&prepared.session_id, "file-1").unwrap();
+        assert_eq!(
+            manager.session_id_for_file("file-2").unwrap(),
+            Some(prepared.session_id.clone())
+        );
+        manager.mark_uploaded(&prepared.session_id, "file-2").unwrap();
+        assert_eq!(manager.session_id_for_file("file-2").unwrap(), None);
     }
 
     #[test]

@@ -8,6 +8,7 @@ rust-version.workspace = true
 description = "LocalSend v2 protocol listener (stub; implemented in Sprint 1)"
 
 [dependencies]
+subtle.workspace = true
 lsi-core = { path = "../core" }
 anyhow.workspace = true
 axum.workspace = true
