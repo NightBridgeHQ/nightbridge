@@ -36,11 +36,19 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ### Fixed
 
+- The desktop app can talk to a daemon: the HTTP API now answers CORS
+  preflights, and tags responses, for the Tauri origins only
+  (`tauri://localhost`, `http(s)://tauri.localhost`). Other origins still get
+  no CORS headers, and every endpoint still requires the bearer token.
 - The WebUI (served by the daemon and bundled in the desktop app) rendered a
   blank page: it was still mounted with the Svelte 4 `new App()` API.
 
 ### Changed
 
+- Releases sign `SHA256SUMS` with Sigstore keyless (`SHA256SUMS.cosign.bundle`),
+  bound to `release.yml` on a tag. `install.sh` verifies the signature when
+  `cosign` is installed; `--require-signature` /
+  `NIGHTBRIDGE_REQUIRE_SIGNATURE=1` makes it mandatory.
 - Issue templates for bugs and feature requests; security reports go through
   GitHub private vulnerability reporting (SECURITY.md updated).
 - **Breaking for Native Mesh:** the identity proof format is now v2. Upgrade

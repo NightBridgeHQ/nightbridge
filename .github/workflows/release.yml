@@ -205,6 +205,8 @@ jobs:
     needs: [rust, webui, docker, archives, deb, sbom]
     permissions:
       contents: write
+      # Keyless Sigstore signing of SHA256SUMS uses the workflow's OIDC token.
+      id-token: write
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - name: Download build artifacts
@@ -216,6 +218,11 @@ jobs:
         run: cp install.sh dist/install.sh
       - name: Generate checksums
         run: bash packaging/release/checksums.sh dist
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign SHA256SUMS (Sigstore keyless)
+        # The certificate binds the signature to this workflow on this tag;
+        # install.sh and the docs verify exactly that identity.
+        run: cosign sign-blob --yes --bundle dist/SHA256SUMS.cosign.bundle dist/SHA256SUMS
       - name: List release assets
         run: ls -la dist
       - name: Create or update GitHub release
